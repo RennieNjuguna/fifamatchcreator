@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    color-scheme: dark;
+  }
+
+  h1.ea-title {
+    font-family: "Saira Condensed", "Teko", "Barlow Condensed", ui-sans-serif, sans-serif;
+    text-transform: uppercase;
+    font-weight: 800;
+    font-size: 36px;
+    line-height: 1.03;
+    letter-spacing: 0.02em;
+    background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 55%, #a5f3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 18px rgba(34, 211, 238, 0.18));
+  }
+
+  @media (min-width: 768px) {
+    h1.ea-title {
+      font-size: 62px;
+    }
+  }
+}
+
+.font-ea {
+  font-family: "Saira Condensed", "Teko", "Barlow Condensed", ui-sans-serif, sans-serif;
+}
+
+.bg-futuristic-grid {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.14), transparent 65%),
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 100% 100%, 36px 36px, 36px 36px;
+}
+
+.hud-panel {
+  background: linear-gradient(180deg, rgba(8, 15, 32, 0.84) 0%, rgba(3, 7, 18, 0.9) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(103, 232, 249, 0.16);
+  box-shadow:
+    0 18px 45px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hud-card {
+  background: linear-gradient(165deg, rgba(10, 18, 38, 0.86) 0%, rgba(3, 7, 18, 0.92) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-color: rgba(148, 163, 184, 0.18);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.btn-futuristic-gold {
+  background: linear-gradient(135deg, #fde047 0%, #edb607 52%, #f59e0b 100%);
+  color: #020c24;
+  box-shadow: 0 0 24px rgba(237, 182, 7, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.18s ease, box-shadow 0.2s ease, filter 0.2s ease;
+}
+
+.btn-futuristic-gold:hover:not(:disabled) {
+  filter: brightness(1.05);
+  box-shadow: 0 0 32px rgba(237, 182, 7, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.btn-futuristic-gold:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.pill-active-gold {
+  background: linear-gradient(135deg, #fde047 0%, #edb607 100%);
+  color: #020c24;
+  box-shadow: 0 0 18px rgba(237, 182, 7, 0.32);
+}
+
+@keyframes reveal {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-reveal {
+  animation: reveal 0.35s ease forwards;
+}
+
+.team-card-men {
+  border-color: rgba(56, 189, 248, 0.5);
+  box-shadow:
+    0 0 32px rgba(56, 189, 248, 0.32),
+    inset 0 1px 0 rgba(186, 230, 253, 0.22);
+}
+
+.team-card-women {
+  border-color: rgba(244, 114, 182, 0.5);
+  box-shadow:
+    0 0 32px rgba(236, 72, 153, 0.32),
+    inset 0 1px 0 rgba(251, 207, 232, 0.22);
+}

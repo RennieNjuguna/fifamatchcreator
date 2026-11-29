@@ -1,0 +1,66 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}{{ team.name }} | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#050b16] bg-futuristic-grid">
+  <div class="max-w-4xl mx-auto px-6 py-16">
+    <a href="{% url 'teams_list' %}" class="text-sm text-slate-400 hover:text-cyan-200 transition-colors">
+      ← All teams
+    </a>
+
+    <div class="hud-card mt-6 flex flex-col items-center gap-4 rounded-2xl border p-8 {% if team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
+      {% if team.logo_url %}
+      <img src="{{ team.logo_url }}" alt="{{ team.name }}"
+           class="w-24 h-24 sm:w-32 sm:h-32 object-contain drop-shadow-[0_8px_20px_rgba(0,0,0,0.5)]"
+           onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+      <div class="hidden w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold tracking-tight">
+        {{ team.initials }}
+      </div>
+      {% else %}
+      <div class="w-24 h-24 sm:w-32 sm:h-32 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-2xl sm:text-3xl font-bold tracking-tight">
+        {{ team.initials }}
+      </div>
+      {% endif %}
+
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border {% if team.gender == 'men' %}text-cyan-200 bg-cyan-500/10 border-cyan-400/35{% else %}text-pink-200 bg-pink-500/10 border-pink-400/35{% endif %}">
+          {{ team.gender_label }}
+        </span>
+        <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border border-white/15 bg-white/5 text-slate-300">
+          {{ team.category_label }}
+        </span>
+      </div>
+
+      <h1 class="ea-title text-center">{{ team.name }}</h1>
+      <p class="text-sm text-slate-300">{{ team.country }} · {{ team.division }}</p>
+
+      {% include "generator/partials/star_rating.html" with stars=team.star_states strength=team.strength uid="detail" %}
+
+      <a href="{% url 'match_generator' %}?team={{ team.id }}"
+         class="btn-futuristic-gold mt-2 py-3 px-6 rounded-full font-bold">
+        Generate a match with {{ team.name }}
+      </a>
+    </div>
+
+    {% if other_teams %}
+    <div class="mt-10">
+      <h2 class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4">
+        Other teams in {{ team.division }}
+      </h2>
+      <ul class="flex flex-wrap gap-2">
+        {% for other in other_teams %}
+        <li>
+          <a href="{% url 'team_detail' slug=other.slug %}"
+             class="inline-block px-4 py-2 rounded-full text-sm text-slate-300 border border-slate-700/80 bg-slate-900/75 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all">
+            {{ other.name }}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

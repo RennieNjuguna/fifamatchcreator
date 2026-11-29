@@ -1,0 +1,413 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}EA Sports FC 27 Generator | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/70 bg-futuristic-grid"></div>
+
+<section class="relative">
+  <div class="max-w-6xl mx-auto px-6 py-8 sm:py-12">
+    <h1 class="ea-title mb-6 sm:mb-8">EA Sports FC 27 Generator</h1>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[1fr_2fr] gap-8 items-start">
+      <!-- Left Column: Futuristic HUD Filters Card -->
+      <div class="hud-panel rounded-2xl p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-cyan-300/90">Filters</h2>
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" aria-hidden="true"></span>
+        </div>
+
+        <form id="generator-form" class="space-y-3.5" novalidate>
+          {% if locked_team %}
+          <input type="hidden" id="locked-home-team-id" value="{{ locked_team.id }}">
+          {% else %}
+          <input type="hidden" id="locked-home-team-id" value="">
+          {% endif %}
+
+          <!-- Gender Pill Selector -->
+          <div>
+            <span class="block text-sm font-medium mb-2 text-slate-200">Gender</span>
+            <div role="radiogroup" aria-label="Gender"
+                 class="grid grid-cols-3 rounded-full border border-white/10 bg-slate-950/90 p-1 gap-1 shadow-inner">
+              <button type="button"
+                      role="radio"
+                      data-gender-option="men"
+                      aria-checked="{% if initial_gender == 'men' %}true{% else %}false{% endif %}"
+                      class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'men' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="10" cy="14" r="6"></circle>
+                  <path d="M21 3l-6.75 6.75"></path>
+                  <path d="M16 3h5v5"></path>
+                </svg>
+                <span>Men</span>
+              </button>
+              <button type="button"
+                      role="radio"
+                      data-gender-option="women"
+                      aria-checked="{% if initial_gender == 'women' %}true{% else %}false{% endif %}"
+                      class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'women' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="9" r="6"></circle>
+                  <path d="M12 15v7"></path>
+                  <path d="M9 19h6"></path>
+                </svg>
+                <span>Women</span>
+              </button>
+              <button type="button"
+                      role="radio"
+                      data-gender-option="mixed"
+                      aria-checked="{% if initial_gender == 'mixed' %}true{% else %}false{% endif %}"
+                      class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'mixed' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                <span class="inline-flex items-center gap-0.5" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="10" cy="14" r="6"></circle>
+                    <path d="M21 3l-6.75 6.75"></path>
+                    <path d="M16 3h5v5"></path>
+                  </svg>
+                  <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="9" r="6"></circle>
+                    <path d="M12 15v7"></path>
+                    <path d="M9 19h6"></path>
+                  </svg>
+                </span>
+                <span>Mixed</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Team Type Pill Selector -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-medium text-slate-200">Team Type</span>
+              <span class="text-[11px] font-mono text-cyan-300/75">Same-type only</span>
+            </div>
+            <div role="radiogroup" aria-label="Team Type"
+                 class="grid grid-cols-3 rounded-full border border-white/10 bg-slate-950/90 p-1 gap-1 shadow-inner">
+              <button type="button"
+                      role="radio"
+                      data-team-type-option="all"
+                      aria-checked="{% if initial_team_type == 'all' %}true{% else %}false{% endif %}"
+                      class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'all' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                All
+              </button>
+              <button type="button"
+                      role="radio"
+                      data-team-type-option="club"
+                      aria-checked="{% if initial_team_type == 'club' %}true{% else %}false{% endif %}"
+                      class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'club' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                Club
+              </button>
+              <button type="button"
+                      role="radio"
+                      data-team-type-option="country"
+                      aria-checked="{% if initial_team_type == 'country' %}true{% else %}false{% endif %}"
+                      class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'country' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                Country
+              </button>
+            </div>
+          </div>
+
+          <!-- Min strength -->
+          <div>
+            <label id="min-strength-label" class="block text-sm font-medium mb-2 text-slate-200">Min strength</label>
+            <div class="flex items-center gap-3">
+              <div id="min-strength-picker"
+                   role="radiogroup"
+                   aria-labelledby="min-strength-label"
+                   data-value="{{ preferences.preferred_min_strength|stringformat:'.1f' }}"
+                   class="flex items-center gap-0.5">
+              </div>
+              <span id="min-strength-readout" class="text-sm font-mono font-semibold text-cyan-200 tabular-nums w-8">
+                {{ preferences.preferred_min_strength|stringformat:'.1f' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Max strength -->
+          <div>
+            <label id="max-strength-label" class="block text-sm font-medium mb-2 text-slate-200">Max strength</label>
+            <div class="flex items-center gap-3">
+              <div id="max-strength-picker"
+                   role="radiogroup"
+                   aria-labelledby="max-strength-label"
+                   data-value="{{ preferences.preferred_max_strength|stringformat:'.1f' }}"
+                   class="flex items-center gap-0.5">
+              </div>
+              <span id="max-strength-readout" class="text-sm font-mono font-semibold text-cyan-200 tabular-nums w-8">
+                {{ preferences.preferred_max_strength|stringformat:'.1f' }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Country -->
+          <div>
+            <label for="country-select" class="block text-sm font-medium mb-1 text-slate-200">Country</label>
+            <select id="country-select"
+                    name="country"
+                    class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white placeholder-slate-400 px-3 py-2 text-sm hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 transition-colors">
+              <option value="" class="bg-slate-950">All countries</option>
+              {% for country in filter_options.countries %}
+              <option value="{{ country }}" class="bg-slate-950">{{ country }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Division -->
+          <div>
+            <label for="division-select" class="block text-sm font-medium mb-1 text-slate-200/90">Division</label>
+            <select id="division-select"
+                    name="division"
+                    disabled
+                    class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white placeholder-slate-400 px-3 py-2 text-sm hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-45 disabled:cursor-not-allowed transition-colors">
+              <option value="" class="bg-slate-950">All divisions</option>
+            </select>
+          </div>
+
+          <!-- Number of Matches -->
+          <div>
+            <label for="match-count-input" class="block text-sm font-medium mb-1 text-slate-200">Number of matches</label>
+            <div class="flex items-center gap-2">
+              <button type="button"
+                      id="count-dec-btn"
+                      aria-label="Decrease number of matches"
+                      class="w-9 h-9 rounded-xl border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold">
+                −
+              </button>
+              <input id="match-count-input"
+                     name="count"
+                     type="number"
+                     min="1"
+                     max="20"
+                     value="1"
+                     class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white font-mono text-center px-3 py-2 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+              <button type="button"
+                      id="count-inc-btn"
+                      aria-label="Increase number of matches"
+                      class="w-9 h-9 rounded-xl border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold">
+                +
+              </button>
+            </div>
+          </div>
+
+          <!-- Repetition Prevention -->
+          <div class="rounded-xl border border-cyan-400/15 bg-slate-950/60 p-3.5 space-y-2.5">
+            <label for="exclude-previous-toggle" class="flex items-center justify-between gap-3 cursor-pointer">
+              <div>
+                <span class="block text-sm font-medium text-slate-100">Exclude Previous Pairings</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Skip repeated matchups (A vs B = B vs A)</span>
+              </div>
+              <span class="relative inline-flex items-center shrink-0">
+                <input id="exclude-previous-toggle"
+                       type="checkbox"
+                       {% if preferences.exclude_previous_matches %}checked{% endif %}
+                       class="sr-only peer">
+                <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400"></span>
+              </span>
+            </label>
+
+            <label for="exclude-played-teams-toggle" class="flex items-center justify-between gap-3 cursor-pointer pt-2.5 border-t border-white/10">
+              <div>
+                <span class="block text-sm font-medium text-slate-100">Exclude Played Teams</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Prevent any played team from playing again</span>
+              </div>
+              <span class="relative inline-flex items-center shrink-0">
+                <input id="exclude-played-teams-toggle"
+                       type="checkbox"
+                       {% if preferences.exclude_played_teams %}checked{% endif %}
+                       class="sr-only peer">
+                <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400"></span>
+              </span>
+            </label>
+
+            <div class="pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-slate-400">
+              <span id="exclusion-status-text" class="font-mono text-[11px]">
+                {{ history_summary.excluded_pairings_count }} pairings · {{ history_summary.excluded_teams_count }} teams excluded
+              </span>
+              <button type="button"
+                      id="inline-reset-exclusions-btn"
+                      class="text-cyan-300 hover:text-cyan-200 hover:underline font-medium shrink-0 cursor-pointer {% if history_summary.excluded_pairings_count == 0 and history_summary.excluded_teams_count == 0 %}hidden{% endif %}">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Primary CTA & Secondary Shuffle Button -->
+          <div class="pt-1 space-y-2.5">
+            <button id="generate-match-btn"
+                    type="submit"
+                    class="btn-futuristic-gold w-full py-3 rounded-full font-bold tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              Generate Match
+            </button>
+
+            <button id="shuffle-match-btn"
+                    type="button"
+                    class="hidden w-full py-2.5 rounded-full text-sm font-semibold text-cyan-100 border border-cyan-400/30 bg-slate-900/80 hover:border-cyan-300/60 hover:bg-cyan-500/10 hover:shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+              Shuffle / Regenerate
+            </button>
+          </div>
+
+          <p id="generator-error" class="hidden text-sm text-rose-400 text-center" role="alert"></p>
+          <p id="generator-info" class="hidden text-xs sm:text-sm text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5 text-center" role="status"></p>
+        </form>
+      </div>
+
+      <!-- Right Column: Match Display Arena -->
+      <div class="space-y-4">
+        {% if locked_team %}
+        <div class="hud-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
+          <span class="text-slate-200">
+            Locked Home Team: <strong class="text-white">{{ locked_team.name }}</strong>
+            <span class="text-cyan-300/80">({{ locked_team.category_label }} · {{ locked_team.gender_label }})</span>
+          </span>
+          <a href="{% url 'match_generator' %}" class="text-secondary hover:underline font-semibold">
+            Clear lock
+          </a>
+        </div>
+        {% endif %}
+
+        <div id="match-display-area" class="space-y-4">
+          <div class="flex items-stretch gap-2 sm:gap-4">
+            <!-- Home Card -->
+            {% if locked_team %}
+            <div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 transition-all {% if locked_team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
+              <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">Home</span>
+              <div class="flex flex-col items-center gap-2 sm:gap-4 w-full animate-reveal">
+                {% if locked_team.logo_url %}
+                <img src="{{ locked_team.logo_url }}" alt="{{ locked_team.name }}"
+                     class="w-14 h-14 sm:w-24 sm:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+                     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                <div class="hidden w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+                  {{ locked_team.initials }}
+                </div>
+                {% else %}
+                <div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+                  {{ locked_team.initials }}
+                </div>
+                {% endif %}
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                  <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border {% if locked_team.gender == 'men' %}text-cyan-200 bg-cyan-500/10 border-cyan-400/35{% else %}text-pink-200 bg-pink-500/10 border-pink-400/35{% endif %}">
+                    {{ locked_team.gender_label }}
+                  </span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border border-white/15 bg-white/5 text-slate-300">
+                    {{ locked_team.category_label }}
+                  </span>
+                </div>
+                <div class="text-center w-full">
+                  <p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">{{ locked_team.name }}</p>
+                  <p class="text-xs sm:text-sm text-slate-300 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">{{ locked_team.country }}</p>
+                  <p class="text-xs sm:text-sm text-slate-400 truncate h-4 sm:h-5">{{ locked_team.division }}</p>
+                </div>
+                <div class="mt-2">
+                  {% include "generator/partials/star_rating.html" with stars=locked_team.star_states strength=locked_team.strength uid="locked" %}
+                </div>
+              </div>
+            </div>
+            {% else %}
+            <div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 transition-all">
+              <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">Home</span>
+              <div class="flex flex-col items-center gap-2 sm:gap-4 w-full">
+                <div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
+                <div class="text-center w-full">
+                  <p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">---</p>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">—</p>
+                  <p class="text-xs sm:text-sm text-slate-500 truncate h-4 sm:h-5">—</p>
+                </div>
+                <div class="mt-2">
+                  <div class="flex items-center gap-0.5" aria-hidden="true">
+                    {% for _ in "12345" %}
+                    <svg viewBox="0 0 20 20" class="w-5 h-5 sm:w-8 sm:h-8" fill="none">
+                      <path fill="rgba(255,255,255,0.12)" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
+                    </svg>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% endif %}
+
+            <div class="flex items-center justify-center px-0.5 sm:px-1">
+              <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[11px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">
+                vs
+              </div>
+            </div>
+
+            <!-- Away Placeholder Card -->
+            <div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 transition-all">
+              <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">Away</span>
+              <div class="flex flex-col items-center gap-2 sm:gap-4 w-full">
+                <div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
+                <div class="text-center w-full">
+                  <p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">---</p>
+                  <p class="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">—</p>
+                  <p class="text-xs sm:text-sm text-slate-500 truncate h-4 sm:h-5">—</p>
+                </div>
+                <div class="mt-2">
+                  <div class="flex items-center gap-0.5" aria-hidden="true">
+                    {% for _ in "12345" %}
+                    <svg viewBox="0 0 20 20" class="w-5 h-5 sm:w-8 sm:h-8" fill="none">
+                      <path fill="rgba(255,255,255,0.12)" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
+                    </svg>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact History Persistence Strip -->
+        <div id="history-strip"
+             class="hud-panel rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-300">
+            <span id="history-summary-text">
+              History: <strong class="text-white">{{ history_summary.total_matches }}</strong> match(es)
+              <span class="text-slate-400">({{ history_summary.current_session_matches }} current session · {{ history_summary.previous_session_matches }} prior)</span>
+            </span>
+            <span id="batch-indicator-pill" class="hidden px-2.5 py-0.5 rounded-full font-mono bg-cyan-400/15 border border-cyan-400/35 text-cyan-200 text-xs font-semibold"></span>
+          </div>
+          <a href="{% url 'match_history' %}" class="text-secondary hover:text-yellow-300 transition-colors font-semibold shrink-0">
+            Manage Match History →
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works Section -->
+<section class="relative bg-[#050b16] border-t border-cyan-400/15 bg-futuristic-grid">
+  <div class="max-w-6xl mx-auto px-6 py-16">
+    <h2 class="text-2xl font-semibold text-white mb-10">How it works</h2>
+    <ol class="grid grid-cols-1 md:grid-cols-3 gap-6 list-none">
+      <li class="hud-card rounded-2xl border p-6 flex flex-col gap-3 hover:border-cyan-400/35 transition-colors">
+        <span aria-hidden="true" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-secondary/40 text-secondary shadow-[0_0_16px_rgba(237,182,7,0.2)] flex items-center justify-center text-2xl font-bold shrink-0 font-ea">1</span>
+        <h3 class="text-base font-semibold text-white">Set your filters</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Use the star rating to set a minimum and maximum team strength. Optionally narrow the pool further by selecting a country and a specific division.
+        </p>
+      </li>
+      <li class="hud-card rounded-2xl border p-6 flex flex-col gap-3 hover:border-cyan-400/35 transition-colors">
+        <span aria-hidden="true" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-secondary/40 text-secondary shadow-[0_0_16px_rgba(237,182,7,0.2)] flex items-center justify-center text-2xl font-bold shrink-0 font-ea">2</span>
+        <h3 class="text-base font-semibold text-white">Generate a match</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Click the Generate Match button. Two teams of the same category (Club vs Club or Country vs Country) are randomly drawn from the filtered pool and displayed side by side.
+        </p>
+      </li>
+      <li class="hud-card rounded-2xl border p-6 flex flex-col gap-3 hover:border-cyan-400/35 transition-colors">
+        <span aria-hidden="true" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-secondary/40 text-secondary shadow-[0_0_16px_rgba(237,182,7,0.2)] flex items-center justify-center text-2xl font-bold shrink-0 font-ea">3</span>
+        <h3 class="text-base font-semibold text-white">Read the result</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Each team card shows the club or country name, division, country, and strength rating. Toggle Exclude Previous Pairings or Exclude Played Teams to control repetition across unlimited match history.
+        </p>
+      </li>
+    </ol>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/match_generator.js' %}"></script>
+{% endblock %}

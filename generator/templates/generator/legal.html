@@ -1,0 +1,26 @@
+{% extends "generator/base.html" %}
+
+{% block title %}{{ page_title }} | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#050b16] bg-futuristic-grid">
+  <div class="max-w-3xl mx-auto px-6 py-16">
+    <a href="{% url 'match_generator' %}" class="text-sm text-slate-400 hover:text-cyan-200 transition-colors">
+      ← Match Generator
+    </a>
+    <h1 class="ea-title mt-4 mb-6">{{ page_title }}</h1>
+
+    <div class="hud-panel rounded-2xl p-6 sm:p-8 space-y-4 text-sm text-slate-300 leading-relaxed">
+      {% if page_key == 'terms' %}
+      <p>FIFA Match Creator provides a match randomizer and team browser for EA Sports FC 27 club and national teams.</p>
+      <p>All generated pairings strictly separate Club teams and Country (national) teams so Club vs Club and Country vs Country fixtures are maintained cleanly.</p>
+      {% elif page_key == 'privacy' %}
+      <p>We store anonymous visitor preferences, generated match history, and pairing/team exclusion lists in the application's database keyed by an anonymous browser cookie identifier.</p>
+      <p>You can clear your match history or reset your exclusion list at any time on the Match History page.</p>
+      {% else %}
+      <p>This site uses essential functional cookies (<code class="text-cyan-300">fmc_visitor_id</code>, <code class="text-cyan-300">fmc_session_id</code>, and <code class="text-cyan-300">csrftoken</code>) to persist your match preferences, distinguish current and previous browser sessions, and keep your match history across visits.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

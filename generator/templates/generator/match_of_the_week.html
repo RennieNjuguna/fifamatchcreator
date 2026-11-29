@@ -1,0 +1,106 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}Match of the Week | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/70 bg-futuristic-grid"></div>
+
+<section class="relative flex-1">
+  <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
+    <h1 class="ea-title mb-4">Match of the Week</h1>
+
+    <div class="hud-panel inline-flex items-center gap-2.5 px-4 py-2 rounded-full text-sm mb-4">
+      <span class="h-2 w-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" aria-hidden="true"></span>
+      <span class="text-slate-300">Next match in</span>
+      <span id="motw-countdown" data-target-iso="{{ next_match_iso }}" class="font-mono font-semibold text-cyan-200 tabular-nums">--d --h --m --s</span>
+    </div>
+
+    <p class="text-sm text-slate-300 mb-10">A new match-up is ready every Friday at 15:00 CET.</p>
+
+    <div class="flex items-stretch gap-2 sm:gap-4 max-w-4xl">
+      <!-- Home -->
+      <div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 {% if featured.home_team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">Home</span>
+        <div class="flex flex-col items-center gap-2 sm:gap-4 w-full animate-reveal">
+          {% if featured.home_team.logo_url %}
+          <img src="{{ featured.home_team.logo_url }}" alt="{{ featured.home_team.name }}"
+               class="w-14 h-14 sm:w-24 sm:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+          <div class="hidden w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+            {{ featured.home_team.initials }}
+          </div>
+          {% else %}
+          <div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+            {{ featured.home_team.initials }}
+          </div>
+          {% endif %}
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border {% if featured.home_team.gender == 'men' %}text-cyan-200 bg-cyan-500/10 border-cyan-400/35{% else %}text-pink-200 bg-pink-500/10 border-pink-400/35{% endif %}">
+              {{ featured.home_team.gender_label }}
+            </span>
+            <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border border-white/15 bg-white/5 text-slate-300">
+              {{ featured.home_team.category_label }}
+            </span>
+          </div>
+          <div class="text-center w-full">
+            <p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">{{ featured.home_team.name }}</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">{{ featured.home_team.country }}</p>
+            <p class="text-xs sm:text-sm text-slate-400 truncate h-4 sm:h-5">{{ featured.home_team.division }}</p>
+          </div>
+          <div class="mt-2">
+            {% include "generator/partials/star_rating.html" with stars=featured.home_team.star_states strength=featured.home_team.strength uid="motw-h" %}
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-center px-0.5 sm:px-1">
+        <div class="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[11px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">
+          vs
+        </div>
+      </div>
+
+      <!-- Away -->
+      <div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 {% if featured.away_team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
+        <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">Away</span>
+        <div class="flex flex-col items-center gap-2 sm:gap-4 w-full animate-reveal">
+          {% if featured.away_team.logo_url %}
+          <img src="{{ featured.away_team.logo_url }}" alt="{{ featured.away_team.name }}"
+               class="w-14 h-14 sm:w-24 sm:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]"
+               onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+          <div class="hidden w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+            {{ featured.away_team.initials }}
+          </div>
+          {% else %}
+          <div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">
+            {{ featured.away_team.initials }}
+          </div>
+          {% endif %}
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border {% if featured.away_team.gender == 'men' %}text-cyan-200 bg-cyan-500/10 border-cyan-400/35{% else %}text-pink-200 bg-pink-500/10 border-pink-400/35{% endif %}">
+              {{ featured.away_team.gender_label }}
+            </span>
+            <span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border border-white/15 bg-white/5 text-slate-300">
+              {{ featured.away_team.category_label }}
+            </span>
+          </div>
+          <div class="text-center w-full">
+            <p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">{{ featured.away_team.name }}</p>
+            <p class="text-xs sm:text-sm text-slate-300 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">{{ featured.away_team.country }}</p>
+            <p class="text-xs sm:text-sm text-slate-400 truncate h-4 sm:h-5">{{ featured.away_team.division }}</p>
+          </div>
+          <div class="mt-2">
+            {% include "generator/partials/star_rating.html" with stars=featured.away_team.star_states strength=featured.away_team.strength uid="motw-a" %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/motw_countdown.js' %}"></script>
+{% endblock %}

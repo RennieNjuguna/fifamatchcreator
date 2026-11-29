@@ -1,0 +1,257 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}Match History | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/80 bg-futuristic-grid"></div>
+
+<section class="relative flex-1">
+  <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <h1 class="ea-title">Match History</h1>
+        <p class="text-sm text-slate-300 mt-2">
+          Track generated batches, distinguish current vs. prior browser sessions, and manage match exclusions independently.
+        </p>
+      </div>
+      <a href="{% url 'match_generator' %}"
+         class="btn-futuristic-gold py-2.5 px-5 rounded-full text-sm font-bold">
+        ← Back to Generator
+      </a>
+    </div>
+
+    <!-- Summary & Independent Controls Card -->
+    <div class="hud-panel rounded-2xl p-6 mb-8">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 mb-6">
+        <div class="rounded-xl border border-white/10 bg-slate-950/70 p-4">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Total History</span>
+          <span id="stat-total-matches" class="block text-2xl font-bold text-white tabular-nums mt-1">{{ summary.total_matches }}</span>
+        </div>
+        <div class="rounded-xl border border-amber-400/20 bg-slate-950/70 p-4">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Current Session</span>
+          <span id="stat-current-matches" class="block text-2xl font-bold text-secondary tabular-nums mt-1">{{ summary.current_session_matches }}</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-slate-950/70 p-4">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Previous Sessions</span>
+          <span id="stat-previous-matches" class="block text-2xl font-bold text-slate-200 tabular-nums mt-1">{{ summary.previous_session_matches }}</span>
+        </div>
+        <div class="rounded-xl border border-cyan-400/20 bg-slate-950/70 p-4">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Excluded Pairings</span>
+          <span id="stat-excluded-pairings" class="block text-2xl font-bold text-cyan-300 tabular-nums mt-1">{{ summary.excluded_pairings_count }}</span>
+        </div>
+        <div class="rounded-xl border border-pink-400/20 bg-slate-950/70 p-4">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Excluded Teams</span>
+          <span id="stat-excluded-teams" class="block text-2xl font-bold text-pink-300 tabular-nums mt-1">{{ summary.excluded_teams_count }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
+        <!-- Persisted Exclusion Preference Toggles -->
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <label for="history-exclude-toggle" class="flex items-center gap-3 cursor-pointer">
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="history-exclude-toggle"
+                     type="checkbox"
+                     {% if summary.exclude_previous_matches %}checked{% endif %}
+                     class="sr-only peer">
+              <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
+            </span>
+            <span class="text-sm font-medium text-slate-200">
+              Exclude Previous Pairings
+              <span id="history-exclude-label" class="text-xs text-slate-400 ml-1">
+                ({% if summary.exclude_previous_matches %}Enabled{% else %}Disabled{% endif %})
+              </span>
+            </span>
+          </label>
+
+          <label for="history-exclude-teams-toggle" class="flex items-center gap-3 cursor-pointer">
+            <span class="relative inline-flex items-center shrink-0">
+              <input id="history-exclude-teams-toggle"
+                     type="checkbox"
+                     {% if summary.exclude_played_teams %}checked{% endif %}
+                     class="sr-only peer">
+              <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
+            </span>
+            <span class="text-sm font-medium text-slate-200">
+              Exclude Played Teams
+              <span id="history-exclude-teams-label" class="text-xs text-slate-400 ml-1">
+                ({% if summary.exclude_played_teams %}Enabled{% else %}Disabled{% endif %})
+              </span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Separate Operations: Reset Exclusions vs Clear Match History -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button"
+                  id="reset-exclusions-btn"
+                  class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:shadow-[0_0_16px_rgba(34,211,238,0.2)] transition-all cursor-pointer">
+            Reset Exclusion List
+          </button>
+          <button type="button"
+                  id="clear-history-btn"
+                  class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-rose-400/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 hover:shadow-[0_0_16px_rgba(244,63,94,0.2)] transition-all cursor-pointer">
+            Clear Match History
+          </button>
+        </div>
+      </div>
+
+      <p id="history-feedback" class="hidden mt-4 text-xs sm:text-sm rounded-xl px-4 py-2.5 border text-center" role="status"></p>
+    </div>
+
+    <!-- Session & Category Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'match_history' %}?scope=all&category={{ category_filter }}"
+           class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide border transition-all {% if session_scope == 'all' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+          All Sessions
+        </a>
+        <a href="{% url 'match_history' %}?scope=current&category={{ category_filter }}"
+           class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide border transition-all {% if session_scope == 'current' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+          Current Session
+        </a>
+        <a href="{% url 'match_history' %}?scope=previous&category={{ category_filter }}"
+           class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide border transition-all {% if session_scope == 'previous' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+          Previous Sessions
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="{% url 'match_history' %}?scope={{ session_scope }}&category=all"
+           class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if category_filter == 'all' %}bg-cyan-400/15 text-cyan-200 border-cyan-400/40{% else %}border-white/10 bg-slate-950/60 text-slate-400 hover:text-white{% endif %}">
+          All Types
+        </a>
+        <a href="{% url 'match_history' %}?scope={{ session_scope }}&category=club"
+           class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if category_filter == 'club' %}bg-cyan-400/15 text-cyan-200 border-cyan-400/40{% else %}border-white/10 bg-slate-950/60 text-slate-400 hover:text-white{% endif %}">
+          Club vs Club
+        </a>
+        <a href="{% url 'match_history' %}?scope={{ session_scope }}&category=country"
+           class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if category_filter == 'country' %}bg-cyan-400/15 text-cyan-200 border-cyan-400/40{% else %}border-white/10 bg-slate-950/60 text-slate-400 hover:text-white{% endif %}">
+          Country vs Country
+        </a>
+      </div>
+    </div>
+
+    <!-- Batch-Grouped Match List -->
+    <div id="history-batches-container" class="space-y-6">
+      {% if batches %}
+        {% for entry in batches %}
+        <div class="history-batch-card hud-panel rounded-2xl p-5 sm:p-6" data-batch-id="{{ entry.batch.id }}">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-md bg-cyan-400/10 border border-cyan-400/25 text-cyan-200">
+                Batch #{{ entry.short_code }}
+              </span>
+              {% if entry.is_current_session %}
+              <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-secondary/20 border border-secondary/50 text-secondary">
+                Current Session
+              </span>
+              {% else %}
+              <span class="text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-300">
+                Previous Session
+              </span>
+              {% endif %}
+              <span class="text-xs font-mono text-slate-400">
+                {{ entry.batch.created_at|date:"M j, Y · H:i:s" }} UTC
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+              <span>{{ entry.batch.gender_filter|title }}</span>
+              <span>·</span>
+              <span>{% if entry.batch.team_type_filter == 'all' %}Club/Country{% else %}{{ entry.batch.team_type_filter|title }}{% endif %}</span>
+              {% if entry.batch.country_filter %}
+              <span>·</span>
+              <span>{{ entry.batch.country_filter }}</span>
+              {% endif %}
+              <span>·</span>
+              <span class="font-mono text-cyan-200/80">{{ entry.batch.min_strength }}–{{ entry.batch.max_strength }}★</span>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            {% for match in entry.matches %}
+            <div class="history-match-row flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/75 px-4 py-3 hover:border-cyan-400/25 transition-colors"
+                 data-match-id="{{ match.id }}">
+              <div class="flex-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+                {% with h=match.home_display a=match.away_display %}
+                <!-- Home -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                  {% if h.logo_url %}
+                  <img src="{{ h.logo_url }}" alt="{{ h.name }}"
+                       class="w-9 h-9 object-contain shrink-0"
+                       onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                  <div class="hidden w-9 h-9 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                    {{ h.initials }}
+                  </div>
+                  {% else %}
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                    {{ h.initials }}
+                  </div>
+                  {% endif %}
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate">{{ h.name }}</p>
+                    <p class="text-[11px] text-slate-400 truncate">{{ h.category_label }} · {{ h.division }} · {{ h.strength }}★</p>
+                  </div>
+                </div>
+
+                <span class="text-xs font-mono font-bold uppercase text-cyan-200/80 px-1">vs</span>
+
+                <!-- Away -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                  {% if a.logo_url %}
+                  <img src="{{ a.logo_url }}" alt="{{ a.name }}"
+                       class="w-9 h-9 object-contain shrink-0"
+                       onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                  <div class="hidden w-9 h-9 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                    {{ a.initials }}
+                  </div>
+                  {% else %}
+                  <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+                    {{ a.initials }}
+                  </div>
+                  {% endif %}
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-white truncate">{{ a.name }}</p>
+                    <p class="text-[11px] text-slate-400 truncate">{{ a.category_label }} · {{ a.division }} · {{ a.strength }}★</p>
+                  </div>
+                </div>
+                {% endwith %}
+              </div>
+
+              <div class="flex items-center justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
+                <span class="text-[11px] font-mono text-slate-500">{{ match.created_at|date:"H:i:s" }}</span>
+                <button type="button"
+                        data-delete-match-id="{{ match.id }}"
+                        class="delete-match-btn px-3 py-1 rounded-full text-xs font-medium text-slate-300 border border-white/10 hover:border-rose-400/50 hover:text-rose-300 transition-colors cursor-pointer">
+                  Remove
+                </button>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div id="history-empty-state" class="hud-panel rounded-2xl p-10 text-center">
+          <p class="text-base font-semibold text-white mb-2">No generated matches recorded yet</p>
+          <p class="text-sm text-slate-400 mb-6">
+            Head to the Match Generator to draw your first Club vs Club or Country vs Country match-up.
+          </p>
+          <a href="{% url 'match_generator' %}"
+             class="btn-futuristic-gold inline-block py-2.5 px-6 rounded-full font-bold">
+            Go to Match Generator
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/match_history.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,5 @@
+asgiref==3.7.2
+Django==3.2.18
+python-decouple==3.8
+pytz==2025.2
+sqlparse==0.4.4

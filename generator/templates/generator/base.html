@@ -1,0 +1,101 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="dark h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <link rel="icon" href="{% static 'img/logo.svg' %}" type="image/svg+xml">
+  <title>{% block title %}EA Sports FC 27 Match Generator | FIFA Match Creator{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+</head>
+<body class="min-h-full flex flex-col bg-[#030712] text-slate-100 font-sans antialiased selection:bg-cyan-400/30 selection:text-white">
+  <header class="sticky top-0 z-30 bg-[#020817]/85 backdrop-blur-xl border-b border-cyan-400/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
+    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+      <a href="{% url 'match_generator' %}" class="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg transition-transform hover:scale-[1.02]">
+        <img src="{% static 'img/logo.svg' %}" alt="FIFA Match Creator" class="h-16 sm:h-[74px] w-auto drop-shadow-[0_0_12px_rgba(237,182,7,0.22)]">
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-sm" aria-label="Main navigation">
+        <a href="{% url 'match_generator' %}"
+           class="py-1.5 transition-all {% if active_nav == 'generator' %}text-white font-semibold border-b-2 border-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.45)]{% else %}text-slate-300 hover:text-cyan-200{% endif %}">
+          Match Generator
+        </a>
+        <a href="{% url 'match_of_the_week' %}"
+           class="py-1.5 transition-all {% if active_nav == 'motw' %}text-white font-semibold border-b-2 border-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.45)]{% else %}text-slate-300 hover:text-cyan-200{% endif %}">
+          Match of the Week
+        </a>
+        <a href="{% url 'teams_list' %}"
+           class="py-1.5 transition-all {% if active_nav == 'teams' %}text-white font-semibold border-b-2 border-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.45)]{% else %}text-slate-300 hover:text-cyan-200{% endif %}">
+          Teams
+        </a>
+        <a href="{% url 'match_history' %}"
+           class="py-1.5 transition-all inline-flex items-center gap-1.5 {% if active_nav == 'history' %}text-white font-semibold border-b-2 border-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.45)]{% else %}text-slate-300 hover:text-cyan-200{% endif %}">
+          <span>Match History</span>
+          <span id="nav-history-badge"
+                class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 {% if not history_summary or history_summary.total_matches == 0 %}hidden{% endif %}">
+            {% if history_summary %}{{ history_summary.total_matches }}{% else %}0{% endif %}
+          </span>
+        </a>
+      </nav>
+
+      <button id="mobile-menu-toggle"
+              type="button"
+              aria-controls="mobile-menu"
+              aria-expanded="false"
+              aria-label="Open menu"
+              class="md:hidden p-2 rounded-xl border border-white/10 bg-slate-900/70 text-slate-200 hover:text-white hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary transition-colors">
+        <svg id="mobile-menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg id="mobile-menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-cyan-400/15 bg-[#020817]/95 backdrop-blur-xl px-6 py-4">
+      <nav class="flex flex-col gap-3 text-sm" aria-label="Mobile navigation">
+        <a href="{% url 'match_generator' %}"
+           class="py-1.5 {% if active_nav == 'generator' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
+          Match Generator
+        </a>
+        <a href="{% url 'match_of_the_week' %}"
+           class="py-1.5 {% if active_nav == 'motw' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
+          Match of the Week
+        </a>
+        <a href="{% url 'teams_list' %}"
+           class="py-1.5 {% if active_nav == 'teams' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
+          Teams
+        </a>
+        <a href="{% url 'match_history' %}"
+           class="py-1.5 {% if active_nav == 'history' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
+          Match History
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bg-[#020817]/95 border-t border-cyan-400/15 relative z-20">
+    <div class="max-w-6xl mx-auto px-6 py-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs sm:text-sm text-slate-400 text-center">
+      <span>© 2026 FIFA Match Creator</span>
+      <span aria-hidden="true" class="text-cyan-500/40">·</span>
+      <a href="{% url 'terms' %}" class="hover:text-cyan-200 transition-colors">Terms and Conditions</a>
+      <span aria-hidden="true" class="text-cyan-500/40">·</span>
+      <a href="{% url 'privacy_policy' %}" class="hover:text-cyan-200 transition-colors">Privacy Policy</a>
+      <span aria-hidden="true" class="text-cyan-500/40">·</span>
+      <a href="{% url 'cookies' %}" class="hover:text-cyan-200 transition-colors">Cookie Policy</a>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/nav.js' %}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

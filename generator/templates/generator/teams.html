@@ -1,0 +1,91 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}All Teams | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#050b16] bg-futuristic-grid">
+  <div class="max-w-6xl mx-auto px-6 py-14 sm:py-16">
+    <h1 class="ea-title mb-2">All Teams</h1>
+    <p class="text-sm text-slate-400 mb-6">
+      {{ total_teams_count }} teams from the EA Sports FC 27 database. Pick one to see its details or generate a match.
+    </p>
+
+    <div class="flex flex-wrap items-center gap-4 mb-10">
+      <input id="teams-search-input"
+             type="search"
+             placeholder="Search by team, country, or division…"
+             aria-label="Search by team, country, or division"
+             class="w-full max-w-md rounded-xl border border-slate-700/90 bg-slate-900/90 text-white placeholder-slate-400 px-4 py-2.5 text-sm hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 transition-colors">
+
+      <div role="radiogroup" aria-label="Filter by team category"
+           class="inline-flex rounded-full border border-white/10 bg-slate-950/90 p-1 gap-1 shadow-inner">
+        <button type="button" data-teams-category="all"
+                class="teams-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide pill-active-gold cursor-pointer transition-all">
+          All
+        </button>
+        <button type="button" data-teams-category="club"
+                class="teams-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer transition-all">
+          Clubs
+        </button>
+        <button type="button" data-teams-category="country"
+                class="teams-cat-btn px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer transition-all">
+          Countries
+        </button>
+      </div>
+    </div>
+
+    <div id="teams-directory" class="space-y-12">
+      {% for section in sections %}
+      <section class="gender-section" data-gender-section="{{ section.key }}">
+        <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2.5">
+          <span class="h-2 w-2 rounded-full {% if section.key == 'men' %}bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]{% else %}bg-pink-400 shadow-[0_0_8px_rgba(244,114,182,0.8)]{% endif %}" aria-hidden="true"></span>
+          <span>{{ section.label }}</span>
+        </h2>
+        <div class="space-y-8">
+          {% for country in section.countries %}
+          <div class="country-group" data-country="{{ country.name|lower }}" data-category="{{ country.category }}">
+            <h3 class="text-sm font-semibold text-slate-100 mb-3 flex items-center gap-2">
+              <span>{{ country.name }}</span>
+              <span class="text-[10px] font-mono font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border border-cyan-400/20 bg-slate-900/90 text-cyan-200/80">
+                {% if country.category == 'country' %}Country{% else %}Club{% endif %}
+              </span>
+            </h3>
+            <div class="space-y-5 pl-3 border-l border-cyan-400/15">
+              {% for div in country.divisions %}
+              <div class="division-group" data-division="{{ div.name|lower }}">
+                <h4 class="text-xs font-mono font-semibold uppercase tracking-widest text-slate-400 mb-2">{{ div.name }}</h4>
+                <ul class="flex flex-wrap gap-2">
+                  {% for team in div.teams %}
+                  <li class="team-pill-item"
+                      data-name="{{ team.name|lower }}"
+                      data-country="{{ country.name|lower }}"
+                      data-division="{{ div.name|lower }}"
+                      data-category="{{ team.category }}">
+                    <a href="{% url 'team_detail' slug=team.slug %}"
+                       class="inline-block px-4 py-2 rounded-full text-sm text-slate-300 border border-slate-700/80 bg-slate-900/75 hover:text-white hover:border-cyan-400/50 hover:bg-cyan-500/10 hover:shadow-[0_0_16px_rgba(34,211,238,0.16)] transition-all">
+                      {{ team.name }}
+                    </a>
+                  </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endfor %}
+    </div>
+
+    <p id="teams-empty-state" class="hidden text-sm text-slate-400 py-8">
+      No teams match your search criteria.
+    </p>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/teams_search.js' %}"></script>
+{% endblock %}

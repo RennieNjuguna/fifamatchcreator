@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+
+# Virtual environments & Node dev dependencies
+venv/
+venv_new/
+node_modules/
+
+# Django runtime / generated files
+*.log
+db.sqlite3
+db_backup.sqlite3
+*.backup*
+staticfiles/
+
+# Secrets & local env
+.env
+*.env.local
+
+# IDE & OS
+.vscode/
+.DS_Store
+Thumbs.db

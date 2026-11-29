@@ -1,0 +1,19 @@
+<div class="flex items-center gap-0.5" aria-label="{{ strength }} out of 5 stars">
+  {% for state in stars %}
+  <svg viewBox="0 0 20 20" class="{{ size_class|default:'w-5 h-5 sm:w-8 sm:h-8' }}" fill="none" aria-hidden="true">
+    {% if state == 'half' %}
+    <defs>
+      <linearGradient id="star-half-{{ uid }}-{{ forloop.counter }}">
+        <stop offset="50%" stop-color="#edb607"></stop>
+        <stop offset="50%" stop-color="rgba(255,255,255,0.15)"></stop>
+      </linearGradient>
+    </defs>
+    <path fill="url(#star-half-{{ uid }}-{{ forloop.counter }})" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
+    {% elif state == 'full' %}
+    <path fill="#edb607" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
+    {% else %}
+    <path fill="rgba(255,255,255,0.15)" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
+    {% endif %}
+  </svg>
+  {% endfor %}
+</div>
