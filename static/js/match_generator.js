@@ -134,8 +134,8 @@
       const leftVal = (i - 0.5).toFixed(1);
       const rightVal = i.toFixed(1);
       html +=
-        '<div class="relative inline-block w-8 h-8 sm:w-9 sm:h-9">' +
-        createStarSvg(states[i - 1], prefix + "-" + i, "w-8 h-8 sm:w-9 sm:h-9", isPreview) +
+        '<div class="relative inline-block w-6 h-6 xl:w-7 xl:h-7">' +
+        createStarSvg(states[i - 1], prefix + "-" + i, "w-6 h-6 xl:w-7 xl:h-7", isPreview) +
         '<button type="button" role="radio" data-star-val="' + leftVal + '" aria-label="' + leftVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === leftVal) + '" class="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-l"></button>' +
         '<button type="button" role="radio" data-star-val="' + rightVal + '" aria-label="' + rightVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === rightVal) + '" class="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-r"></button>' +
         "</div>";
@@ -346,26 +346,26 @@
         escapeHtml(team.logo) +
         '" alt="' +
         escapeHtml(team.name) +
-        '" class="w-14 h-14 sm:w-24 sm:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" onerror="this.classList.add(\'hidden\'); this.nextElementSibling.classList.remove(\'hidden\');">' +
-        '<div class="hidden w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
+        '" class="w-12 h-12 sm:w-20 sm:h-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" onerror="this.classList.add(\'hidden\'); this.nextElementSibling.classList.remove(\'hidden\');">' +
+        '<div class="hidden w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
         escapeHtml(team.initials) +
         "</div>"
-      : '<div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
+      : '<div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
         escapeHtml(team.initials) +
         "</div>";
 
     const stars = (team.stars || getStarStates(parseFloat(team.strength))).map((st, idx) =>
-      createStarSvg(st, uidPrefix + "-" + idx, "w-5 h-5 sm:w-8 sm:h-8", false)
+      createStarSvg(st, uidPrefix + "-" + idx, "w-4 h-4 sm:w-7 sm:h-7", false)
     );
 
     return (
-      '<div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 transition-all ' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all ' +
       glowClass +
       '">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">' +
       escapeHtml(sideLabel) +
       "</span>" +
-      '<div class="flex flex-col items-center gap-2 sm:gap-4 w-full animate-reveal">' +
+      '<div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full animate-reveal">' +
       crestHtml +
       '<div class="flex flex-wrap items-center justify-center gap-1.5">' +
       '<span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border ' +
@@ -378,17 +378,17 @@
       "</span>" +
       "</div>" +
       '<div class="text-center w-full">' +
-      '<p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">' +
+      '<p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">' +
       escapeHtml(team.name) +
       "</p>" +
-      '<p class="text-xs sm:text-sm text-slate-300 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">' +
+      '<p class="text-xs sm:text-sm text-slate-300 mt-0.5 truncate h-4 sm:h-5">' +
       escapeHtml(team.country) +
       "</p>" +
       '<p class="text-xs sm:text-sm text-slate-400 truncate h-4 sm:h-5">' +
       escapeHtml(team.division) +
       "</p>" +
       "</div>" +
-      '<div class="mt-2"><div class="flex items-center gap-0.5" title="' +
+      '<div class="mt-1"><div class="flex items-center gap-0.5" title="' +
       escapeHtml(team.strength) +
       ' / 5.0 stars" aria-label="' +
       escapeHtml(team.strength) +
@@ -406,21 +406,21 @@
   function renderPlaceholderCard(sideLabel) {
     let emptyStars = "";
     for (let i = 0; i < 5; i += 1) {
-      emptyStars += createStarSvg("empty", "ph-" + sideLabel + "-" + i, "w-5 h-5 sm:w-8 sm:h-8", false);
+      emptyStars += createStarSvg("empty", "ph-" + sideLabel + "-" + i, "w-4 h-4 sm:w-7 sm:h-7", false);
     }
     return (
-      '<div class="hud-card flex-1 flex flex-col items-center gap-2 sm:gap-4 rounded-2xl border p-3 sm:p-6 transition-all">' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">' +
       escapeHtml(sideLabel) +
       "</span>" +
-      '<div class="flex flex-col items-center gap-2 sm:gap-4 w-full">' +
-      '<div class="w-14 h-14 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
+      '<div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full">' +
+      '<div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
       '<div class="text-center w-full">' +
-      '<p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">---</p>' +
-      '<p class="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">—</p>' +
+      '<p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">---</p>' +
+      '<p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate h-4 sm:h-5">—</p>' +
       '<p class="text-xs sm:text-sm text-slate-500 truncate h-4 sm:h-5">—</p>' +
       "</div>" +
-      '<div class="mt-2"><div class="flex items-center gap-0.5" aria-hidden="true">' +
+      '<div class="mt-1"><div class="flex items-center gap-0.5" aria-hidden="true">' +
       emptyStars +
       "</div></div>" +
       "</div>" +
@@ -431,7 +431,7 @@
   function renderVsBadge() {
     return (
       '<div class="flex items-center justify-center px-0.5 sm:px-1">' +
-      '<div class="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[11px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
+      '<div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
       "</div>"
     );
   }
@@ -557,6 +557,12 @@
         if (data.info_message) {
           infoEl.textContent = data.info_message;
           infoEl.classList.remove("hidden");
+        }
+        if (window.innerWidth < 1024 && matchDisplayArea) {
+          const rect = matchDisplayArea.getBoundingClientRect();
+          if (rect.top < 64) {
+            matchDisplayArea.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
         }
       }
     } catch (_) {

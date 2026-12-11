@@ -141,14 +141,52 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             page2.wait_for_function("() => document.querySelector('#stat-total-matches').innerText === '0'")
             self.assertTrue(page2.locator("#history-exclude-toggle").is_checked())
 
-            # 6. Check /teams (FC 27 database count = 838) and Mobile layout
+            # 6. Check /teams (FC 27 database count = 838) and zero-scroll CTA + responsiveness on all screen sizes
             page2.goto(f"{self.live_server_url}/teams", wait_until="networkidle")
             self.assertIn("838 teams from the EA Sports FC 27 database", page2.inner_text("main"))
 
+            for route_path in ("/match-of-the-week", "/match-history", "/teams"):
+                page2.set_viewport_size({"width": 360, "height": 640})
+                page2.goto(f"{self.live_server_url}{route_path}", wait_until="networkidle")
+                self.assertFalse(
+                    page2.evaluate("document.documentElement.scrollWidth > window.innerWidth"),
+                    f"Horizontal overflow at 360x640 on {route_path}",
+                )
+
+            responsive_viewports = [
+                (1440, 900, None),
+                (1280, 720, "laptop_fc27_generator.png"),
+                (1024, 768, None),
+                (768, 1024, "tablet_fc27_generator.png"),
+                (390, 844, "mobile_fc27_generator.png"),
+                (360, 640, None),
+            ]
+            for vw, vh, shot_name in responsive_viewports:
+                page2.set_viewport_size({"width": vw, "height": vh})
+                page2.goto(f"{self.live_server_url}/match-generator", wait_until="networkidle")
+                page2.evaluate("window.scrollTo(0, 0)")
+                self.assertFalse(
+                    page2.evaluate("document.documentElement.scrollWidth > window.innerWidth"),
+                    f"Horizontal overflow at {vw}x{vh}",
+                )
+                btn_box = page2.locator("#generate-match-btn").bounding_box()
+                self.assertIsNotNone(btn_box, f"Missing generate button at {vw}x{vh}")
+                self.assertGreaterEqual(btn_box["y"], 0, f"Generate button clipped top at {vw}x{vh}")
+                self.assertLessEqual(
+                    btn_box["y"] + btn_box["height"],
+                    vh,
+                    f"Generate button below fold at {vw}x{vh}: bottom={btn_box['y'] + btn_box['height']} > {vh}",
+                )
+                if shot_name:
+                    page2.screenshot(path=str(SCREENSHOT_DIR / shot_name))
+
+            # Verify sticky action bar stays clickable without scrolling back up when mobile user scrolls Filters
             page2.set_viewport_size({"width": 390, "height": 844})
-            page2.goto(f"{self.live_server_url}/match-generator", wait_until="networkidle")
-            self.assertFalse(page2.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
-            page2.screenshot(path=str(SCREENSHOT_DIR / "mobile_fc27_generator.png"))
+            page2.evaluate("window.scrollTo(0, 350)")
+            page2.wait_for_timeout(100)
+            sticky_box = page2.locator("#generate-match-btn").bounding_box()
+            self.assertGreaterEqual(sticky_box["y"], 0)
+            self.assertLessEqual(sticky_box["y"] + sticky_box["height"], 844)
 
             context2.close()
             browser.close()

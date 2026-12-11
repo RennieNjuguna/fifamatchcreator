@@ -10,16 +10,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261211b">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261211c">
 </head>
 <body class="min-h-full flex flex-col bg-[#030712] text-slate-100 font-sans antialiased selection:bg-cyan-400/30 selection:text-white">
   <header class="sticky top-0 z-30 bg-[#020817]/85 backdrop-blur-xl border-b border-cyan-400/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-    <div class="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-4">
       <a href="{% url 'match_generator' %}" class="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg transition-transform hover:scale-[1.02]">
-        <img src="{% static 'img/logo.svg' %}" alt="FIFA Match Creator" class="h-16 sm:h-[74px] w-auto drop-shadow-[0_0_12px_rgba(237,182,7,0.22)]">
+        <img src="{% static 'img/logo.svg' %}" alt="FIFA Match Creator" class="h-11 sm:h-12 lg:h-14 w-auto drop-shadow-[0_0_12px_rgba(237,182,7,0.22)]">
       </a>
 
-      <nav class="hidden md:flex items-center gap-7 text-sm" aria-label="Main navigation">
+      <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-sm" aria-label="Main navigation">
         <a href="{% url 'match_generator' %}"
            class="py-1.5 transition-all {% if active_nav == 'generator' %}text-white font-semibold border-b-2 border-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.45)]{% else %}text-slate-300 hover:text-cyan-200{% endif %}">
           Match Generator
@@ -72,8 +72,11 @@
           Teams
         </a>
         <a href="{% url 'match_history' %}"
-           class="py-1.5 {% if active_nav == 'history' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
-          Match History
+           class="py-1.5 flex items-center justify-between {% if active_nav == 'history' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
+          <span>Match History</span>
+          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 {% if not history_summary or history_summary.total_matches == 0 %}hidden{% endif %}">
+            {% if history_summary %}{{ history_summary.total_matches }}{% else %}0{% endif %}
+          </span>
         </a>
       </nav>
     </div>
@@ -95,7 +98,7 @@
     </div>
   </footer>
 
-  <script src="{% static 'js/nav.js' %}?v=20261211b"></script>
+  <script src="{% static 'js/nav.js' %}?v=20261211c"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

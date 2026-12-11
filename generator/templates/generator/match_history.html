@@ -9,7 +9,7 @@
 <div class="fixed inset-0 -z-10 bg-slate-950/80 bg-futuristic-grid"></div>
 
 <section class="relative flex-1">
-  <div class="max-w-6xl mx-auto px-6 py-12 sm:py-16">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
     <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
       <div>
         <h1 class="ea-title">Match History</h1>
@@ -160,7 +160,7 @@
             {% for match in entry.matches %}
             <div class="history-match-row flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/75 px-4 py-3 hover:border-cyan-400/25 transition-colors"
                  data-match-id="{{ match.id }}">
-              <div class="flex-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3">
+              <div class="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
                 {% with h=match.home_display a=match.away_display %}
                 <!-- Home -->
                 <div class="flex items-center gap-2.5 min-w-0">
@@ -237,5 +237,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_history.js' %}?v=20261211b"></script>
+<script src="{% static 'js/match_history.js' %}?v=20261211c"></script>
 {% endblock %}

@@ -12,8 +12,8 @@
     font-family: "Saira Condensed", "Teko", "Barlow Condensed", ui-sans-serif, sans-serif;
     text-transform: uppercase;
     font-weight: 800;
-    font-size: 36px;
-    line-height: 1.03;
+    font-size: 26px;
+    line-height: 1.05;
     letter-spacing: 0.02em;
     background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 55%, #a5f3fc 100%);
     -webkit-background-clip: text;
@@ -22,9 +22,15 @@
     filter: drop-shadow(0 2px 18px rgba(34, 211, 238, 0.18));
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 640px) {
     h1.ea-title {
-      font-size: 62px;
+      font-size: 36px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    h1.ea-title {
+      font-size: 44px;
     }
   }
 }
