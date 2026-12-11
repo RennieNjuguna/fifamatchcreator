@@ -1,8 +1,6 @@
 (function () {
   const excludeToggle = document.getElementById("history-exclude-toggle");
   const excludeLabel = document.getElementById("history-exclude-label");
-  const excludeTeamsToggle = document.getElementById("history-exclude-teams-toggle");
-  const excludeTeamsLabel = document.getElementById("history-exclude-teams-label");
   const resetExclusionsBtn = document.getElementById("reset-exclusions-btn");
   const clearHistoryBtn = document.getElementById("clear-history-btn");
   const feedbackEl = document.getElementById("history-feedback");
@@ -93,7 +91,10 @@
             "Content-Type": "application/json",
             "X-CSRFToken": getCsrfToken(),
           },
-          body: JSON.stringify({ exclude_previous: enabled }),
+          body: JSON.stringify({
+            exclude_previous: enabled,
+            exclude_played_teams: enabled,
+          }),
         });
         const data = await resp.json();
         updateSummaryStats(data);
@@ -102,42 +103,12 @@
         }
         showFeedback(
           enabled
-            ? "Exclude Previous Pairings is now enabled for future match generation."
-            : "Exclude Previous Pairings is now disabled.",
+            ? "Exclude Previous Pairings & Played Teams is now enabled — repeated pairings and played teams will be skipped."
+            : "Exclude Previous Pairings & Played Teams is now disabled.",
           "info"
         );
       } catch (_) {
         showFeedback("Could not update exclusion preference.", "error");
-      }
-    });
-  }
-
-  if (excludeTeamsToggle) {
-    excludeTeamsToggle.addEventListener("change", async function () {
-      const enabled = excludeTeamsToggle.checked;
-      try {
-        const resp = await fetch("/api/preferences/", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: {
-            "Content-Type": "application/json",
-            "X-CSRFToken": getCsrfToken(),
-          },
-          body: JSON.stringify({ exclude_played_teams: enabled }),
-        });
-        const data = await resp.json();
-        updateSummaryStats(data);
-        if (excludeTeamsLabel) {
-          excludeTeamsLabel.textContent = enabled ? "(Enabled)" : "(Disabled)";
-        }
-        showFeedback(
-          enabled
-            ? "Exclude Played Teams is now enabled — played teams cannot appear again."
-            : "Exclude Played Teams is now disabled.",
-          "info"
-        );
-      } catch (_) {
-        showFeedback("Could not update team exclusion preference.", "error");
       }
     });
   }

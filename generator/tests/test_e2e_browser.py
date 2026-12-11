@@ -68,15 +68,15 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             for rt in rating_texts:
                 self.assertIn(rt.strip(), {"3.0", "3.5"})
 
-            # 3. Verify Exclude Played Teams prevents played teams from returning
-            # Narrow to England -> EFL Championship at 4.0-4.5 (West Ham 4.0, Ipswich? Let's use England -> Premier League 5.0-5.0: Arsenal, Man City, Liverpool = 3 teams -> max 1 disjoint match!)
+            # 3. Verify unified exclusion button prevents played teams & pairings from returning
+            # Narrow to England -> Premier League at 5.0-5.0 (Arsenal, Man City, Liverpool = 3 teams -> max 1 disjoint match!)
             page.locator('#min-strength-picker [data-star-val="5.0"]').click()
             page.locator('#max-strength-picker [data-star-val="5.0"]').click()
             page.wait_for_timeout(150)
             page.locator("#country-select").select_option("England")
             page.wait_for_function("() => !document.querySelector('#division-select').disabled")
             page.locator("#division-select").select_option("Premier League")
-            page.locator("label[for='exclude-played-teams-toggle']").click()
+            page.locator("label[for='exclude-previous-toggle']").click()
             page.wait_for_timeout(150)
 
             page.locator("#match-count-input").fill("3")
@@ -94,11 +94,11 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             page.locator("#match-count-input").fill("1")
             page.locator("#generate-match-btn").click()
             page.wait_for_selector("#generator-error:not(.hidden)")
-            self.assertIn("Exclude Played Teams", page.locator("#generator-error").inner_text())
+            self.assertIn("Exclude Previous Pairings & Played Teams", page.locator("#generator-error").inner_text())
 
             # 4. Reload and simulate closing/reopening browser
             page.reload(wait_until="networkidle")
-            self.assertTrue(page.locator("#exclude-played-teams-toggle").is_checked())
+            self.assertTrue(page.locator("#exclude-previous-toggle").is_checked())
 
             persistent_cookies = [c for c in context.cookies() if c["name"] == "fmc_visitor_id"]
             self.assertEqual(len(persistent_cookies), 1)
@@ -111,7 +111,7 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             page2.on("pageerror", lambda err: page_errors.append(str(err)))
 
             page2.goto(f"{self.live_server_url}/match-generator", wait_until="networkidle")
-            self.assertTrue(page2.locator("#exclude-played-teams-toggle").is_checked())
+            self.assertTrue(page2.locator("#exclude-previous-toggle").is_checked())
 
             # Generate 1 Country vs Country match in new session
             page2.locator('[data-team-type-option="country"]').click()
@@ -136,10 +136,10 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             )
             self.assertEqual(int(page2.locator("#stat-total-matches").inner_text()), total_before_reset)
 
-            # Clear match history preserves both exclusion toggles
+            # Clear match history preserves the unified exclusion toggle
             page2.locator("#clear-history-btn").click()
             page2.wait_for_function("() => document.querySelector('#stat-total-matches').innerText === '0'")
-            self.assertTrue(page2.locator("#history-exclude-teams-toggle").is_checked())
+            self.assertTrue(page2.locator("#history-exclude-toggle").is_checked())
 
             # 6. Check /teams (FC 27 database count = 838) and Mobile layout
             page2.goto(f"{self.live_server_url}/teams", wait_until="networkidle")

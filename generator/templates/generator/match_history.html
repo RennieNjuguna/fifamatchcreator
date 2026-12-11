@@ -49,36 +49,20 @@
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-white/10">
-        <!-- Persisted Exclusion Preference Toggles -->
+        <!-- Persisted Exclusion Preference Toggle -->
         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
           <label for="history-exclude-toggle" class="flex items-center gap-3 cursor-pointer">
             <span class="relative inline-flex items-center shrink-0">
               <input id="history-exclude-toggle"
                      type="checkbox"
-                     {% if summary.exclude_previous_matches %}checked{% endif %}
+                     {% if summary.exclude_previous_matches or summary.exclude_played_teams %}checked{% endif %}
                      class="sr-only peer">
               <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
             </span>
             <span class="text-sm font-medium text-slate-200">
-              Exclude Previous Pairings
+              Exclude Previous Pairings &amp; Played Teams
               <span id="history-exclude-label" class="text-xs text-slate-400 ml-1">
-                ({% if summary.exclude_previous_matches %}Enabled{% else %}Disabled{% endif %})
-              </span>
-            </span>
-          </label>
-
-          <label for="history-exclude-teams-toggle" class="flex items-center gap-3 cursor-pointer">
-            <span class="relative inline-flex items-center shrink-0">
-              <input id="history-exclude-teams-toggle"
-                     type="checkbox"
-                     {% if summary.exclude_played_teams %}checked{% endif %}
-                     class="sr-only peer">
-              <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5"></span>
-            </span>
-            <span class="text-sm font-medium text-slate-200">
-              Exclude Played Teams
-              <span id="history-exclude-teams-label" class="text-xs text-slate-400 ml-1">
-                ({% if summary.exclude_played_teams %}Enabled{% else %}Disabled{% endif %})
+                ({% if summary.exclude_previous_matches or summary.exclude_played_teams %}Enabled{% else %}Disabled{% endif %})
               </span>
             </span>
           </label>

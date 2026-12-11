@@ -196,29 +196,15 @@
           <div class="rounded-xl border border-cyan-400/15 bg-slate-950/60 p-3.5 space-y-2.5">
             <label for="exclude-previous-toggle" class="flex items-center justify-between gap-3 cursor-pointer">
               <div>
-                <span class="block text-sm font-medium text-slate-100">Exclude Previous Pairings</span>
-                <span class="block text-[11px] text-slate-400 mt-0.5">Skip repeated matchups (A vs B = B vs A)</span>
+                <span class="block text-sm font-medium text-slate-100">Exclude Previous Pairings &amp; Played Teams</span>
+                <span class="block text-[11px] text-slate-400 mt-0.5">Skip repeated matchups (A vs B = B vs A) and teams that have already played</span>
               </div>
               <span class="relative inline-flex items-center shrink-0">
                 <input id="exclude-previous-toggle"
                        type="checkbox"
-                       {% if preferences.exclude_previous_matches %}checked{% endif %}
+                       {% if preferences.exclude_previous_matches or preferences.exclude_played_teams %}checked{% endif %}
                        class="sr-only peer">
                 <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400"></span>
-              </span>
-            </label>
-
-            <label for="exclude-played-teams-toggle" class="flex items-center justify-between gap-3 cursor-pointer pt-2.5 border-t border-white/10">
-              <div>
-                <span class="block text-sm font-medium text-slate-100">Exclude Played Teams</span>
-                <span class="block text-[11px] text-slate-400 mt-0.5">Prevent any played team from playing again</span>
-              </div>
-              <span class="relative inline-flex items-center shrink-0">
-                <input id="exclude-played-teams-toggle"
-                       type="checkbox"
-                       {% if preferences.exclude_played_teams %}checked{% endif %}
-                       class="sr-only peer">
-                <span class="w-11 h-6 rounded-full bg-slate-700 peer-checked:bg-secondary transition-colors relative after:content-[''] after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400"></span>
               </span>
             </label>
 

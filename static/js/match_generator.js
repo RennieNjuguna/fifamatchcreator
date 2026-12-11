@@ -14,7 +14,6 @@
   const countDecBtn = document.getElementById("count-dec-btn");
   const countIncBtn = document.getElementById("count-inc-btn");
   const excludeToggle = document.getElementById("exclude-previous-toggle");
-  const excludeTeamsToggle = document.getElementById("exclude-played-teams-toggle");
   const exclusionStatusText = document.getElementById("exclusion-status-text");
   const inlineResetBtn = document.getElementById("inline-reset-exclusions-btn");
   const generateBtn = document.getElementById("generate-match-btn");
@@ -256,7 +255,12 @@
     }
   }
 
+  function isExcludeEnabled() {
+    return excludeToggle ? excludeToggle.checked : false;
+  }
+
   async function persistPreferences() {
+    const excludeEnabled = isExcludeEnabled();
     try {
       const resp = await fetch("/api/preferences/", {
         method: "POST",
@@ -266,8 +270,8 @@
           "X-CSRFToken": getCsrfToken(),
         },
         body: JSON.stringify({
-          exclude_previous: excludeToggle ? excludeToggle.checked : false,
-          exclude_played_teams: excludeTeamsToggle ? excludeTeamsToggle.checked : false,
+          exclude_previous: excludeEnabled,
+          exclude_played_teams: excludeEnabled,
           gender: state.gender,
           team_type: state.teamType,
           min_strength: formatStrength(state.minStrength),
@@ -510,6 +514,7 @@
     infoEl.classList.add("hidden");
     setBusy(true, actionMode);
 
+    const excludeEnabled = isExcludeEnabled();
     const payload = {
       gender: state.gender,
       team_type: state.teamType,
@@ -518,8 +523,8 @@
       country: countrySelect ? countrySelect.value : "",
       division: divisionSelect && !divisionSelect.disabled ? divisionSelect.value : divisionSelect ? divisionSelect.value : "",
       count: getMatchCount(),
-      exclude_previous: excludeToggle ? excludeToggle.checked : false,
-      exclude_played_teams: excludeTeamsToggle ? excludeTeamsToggle.checked : false,
+      exclude_previous: excludeEnabled,
+      exclude_played_teams: excludeEnabled,
       locked_home_team_id: lockedHomeInput && lockedHomeInput.value ? lockedHomeInput.value : null,
       action_mode: actionMode,
     };
@@ -616,12 +621,6 @@
 
   if (excludeToggle) {
     excludeToggle.addEventListener("change", function () {
-      persistPreferences();
-    });
-  }
-
-  if (excludeTeamsToggle) {
-    excludeTeamsToggle.addEventListener("change", function () {
       persistPreferences();
     });
   }

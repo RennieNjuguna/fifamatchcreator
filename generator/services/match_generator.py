@@ -518,12 +518,17 @@ def generate_matches(
 
         if params.exclude_played_teams and locked_home.id in excluded_team_ids:
             counts = _build_counts_payload(prefs, browser_session_id)
+            excl_label = (
+                "Exclude Previous Pairings & Played Teams"
+                if params.exclude_previous
+                else "Exclude Played Teams"
+            )
             return GenerationResult(
                 success=False,
                 requested_count=params.count,
                 error_message=(
                     f"{locked_home.name} has already played and is ineligible while "
-                    "'Exclude Played Teams' is enabled. Reset exclusions or clear the lock."
+                    f"'{excl_label}' is enabled. Reset exclusions or clear the lock."
                 ),
                 exclude_previous=params.exclude_previous,
                 exclude_played_teams=params.exclude_played_teams,
@@ -594,7 +599,12 @@ def generate_matches(
     if not selected_pairs:
         counts = _build_counts_payload(prefs, browser_session_id)
         rating_desc = f"{params.min_strength:.1f}–{params.max_strength:.1f}★"
-        if params.exclude_played_teams:
+        if params.exclude_played_teams and params.exclude_previous:
+            msg = (
+                f"No eligible matches remain in {rating_desc} with 'Exclude Previous Pairings & Played Teams' enabled. "
+                "Broaden your star-rating range/filters or reset your exclusion list."
+            )
+        elif params.exclude_played_teams:
             msg = (
                 f"No eligible matches remain in {rating_desc} with 'Exclude Played Teams' enabled. "
                 "Broaden your star-rating range/filters or reset your exclusion list."
