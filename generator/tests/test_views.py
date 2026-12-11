@@ -130,3 +130,78 @@ class ViewsIntegrationTests(TestCase):
         self.assertFalse(d3["success"])
         self.assertEqual(d3["generated_count"], 0)
         self.assertIn("3.0–3.5", d3["error_message"])
+
+    def test_unified_exclusion_api_enforces_both_pairing_and_played_team_filtering(self):
+        client = Client()
+        # Even if an old/cached client sends exclude_previous=True and exclude_played_teams=False,
+        # the API must treat exclusion as unified and exclude all played teams too.
+        r1 = client.post(
+            "/api/generate/",
+            data=json.dumps({
+                "gender": "men",
+                "team_type": "club",
+                "min_strength": "5.0",
+                "max_strength": "5.0",
+                "country": "England",
+                "division": "Premier League",
+                "count": 1,
+                "exclude_previous": True,
+                "exclude_played_teams": False,
+            }),
+            content_type="application/json",
+        )
+        d1 = r1.json()
+        self.assertTrue(d1["success"])
+        self.assertTrue(d1["exclude_previous"])
+        self.assertTrue(d1["exclude_played_teams"])
+        played_ids = {d1["matches"][0]["home"]["id"], d1["matches"][0]["away"]["id"]}
+        self.assertEqual(len(played_ids), 2)
+
+        visitor_cookie = client.cookies[VISITOR_COOKIE_NAME].value
+        prefs = UserPreferences.objects.get(visitor_id=visitor_cookie)
+        self.assertTrue(prefs.exclude_previous_matches)
+        self.assertTrue(prefs.exclude_played_teams)
+
+        # Only 3 5.0-star Premier League teams exist -> 1 remains unplayed -> 0 valid matches!
+        r2 = client.post(
+            "/api/generate/",
+            data=json.dumps({
+                "gender": "men",
+                "team_type": "club",
+                "min_strength": "5.0",
+                "max_strength": "5.0",
+                "country": "England",
+                "division": "Premier League",
+                "count": 1,
+                "exclude_previous": True,
+                "exclude_played_teams": False,
+            }),
+            content_type="application/json",
+        )
+        d2 = r2.json()
+        self.assertFalse(d2["success"])
+        self.assertEqual(d2["generated_count"], 0)
+
+        # Updating via /api/preferences/ keeps both fields synchronized and templates render cache-busted JS
+        pref_off = client.post(
+            "/api/preferences/",
+            data=json.dumps({"exclude_previous": False}),
+            content_type="application/json",
+        ).json()
+        self.assertFalse(pref_off["exclude_previous_matches"])
+        self.assertFalse(pref_off["exclude_played_teams"])
+
+        pref_on = client.post(
+            "/api/preferences/",
+            data=json.dumps({"exclude_previous": True}),
+            content_type="application/json",
+        ).json()
+        self.assertTrue(pref_on["exclude_previous_matches"])
+        self.assertTrue(pref_on["exclude_played_teams"])
+
+        gen_html = client.get("/match-generator")
+        self.assertContains(gen_html, "match_generator.js?v=20261211b")
+        self.assertNotContains(gen_html, "exclude-played-teams-toggle")
+        hist_html = client.get("/match-history")
+        self.assertContains(hist_html, "match_history.js?v=20261211b")
+        self.assertNotContains(hist_html, "history-exclude-teams-toggle")

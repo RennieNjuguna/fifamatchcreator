@@ -386,7 +386,7 @@
         <span aria-hidden="true" class="w-12 h-12 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-secondary/40 text-secondary shadow-[0_0_16px_rgba(237,182,7,0.2)] flex items-center justify-center text-2xl font-bold shrink-0 font-ea">3</span>
         <h3 class="text-base font-semibold text-white">Read the result</h3>
         <p class="text-sm text-slate-400 leading-relaxed">
-          Each team card shows the club or country name, division, country, and strength rating. Toggle Exclude Previous Pairings or Exclude Played Teams to control repetition across unlimited match history.
+          Each team card shows the club or country name, division, country, and strength rating. Toggle Exclude Previous Pairings &amp; Played Teams to skip repeated matchups and already-played teams across unlimited match history.
         </p>
       </li>
     </ol>
@@ -395,5 +395,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_generator.js' %}"></script>
+<script src="{% static 'js/match_generator.js' %}?v=20261211b"></script>
 {% endblock %}

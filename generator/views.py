@@ -27,6 +27,16 @@ from generator.services.match_generator import (
 )
 
 
+def _sync_unified_exclusions(prefs: UserPreferences) -> UserPreferences:
+    """Keep legacy pairing and played-team preference flags synchronized as one setting."""
+    if prefs.exclude_previous_matches != prefs.exclude_played_teams:
+        unified = bool(prefs.exclude_previous_matches or prefs.exclude_played_teams)
+        prefs.exclude_previous_matches = unified
+        prefs.exclude_played_teams = unified
+        prefs.save(update_fields=["exclude_previous_matches", "exclude_played_teams", "updated_at"])
+    return prefs
+
+
 def _parse_json_body(request) -> dict:
     if request.content_type and "application/json" in request.content_type:
         try:
@@ -102,7 +112,7 @@ def _next_friday_15_cet_iso() -> str:
 @require_GET
 def match_generator_view(request):
     ctx = resolve_visitor_context(request)
-    prefs = ctx.preferences
+    prefs = _sync_unified_exclusions(ctx.preferences)
 
     locked_team = None
     raw_team_id = request.GET.get("team")
@@ -234,6 +244,7 @@ def team_detail_view(request, slug: str):
 @require_GET
 def match_history_view(request):
     ctx = resolve_visitor_context(request)
+    _sync_unified_exclusions(ctx.preferences)
     session_scope = request.GET.get("scope", "all")
     if session_scope not in {"all", "current", "previous"}:
         session_scope = "all"
@@ -294,14 +305,18 @@ def api_filters_view(request):
 @require_POST
 def api_generate_view(request):
     ctx = resolve_visitor_context(request)
+    prefs = _sync_unified_exclusions(ctx.preferences)
     raw = _parse_json_body(request)
     params = sanitize_params(
         raw,
-        fallback_exclude=ctx.preferences.exclude_previous_matches,
-        fallback_exclude_teams=ctx.preferences.exclude_played_teams,
+        fallback_exclude=prefs.exclude_previous_matches,
+        fallback_exclude_teams=prefs.exclude_played_teams,
     )
+    if params.exclude_previous or params.exclude_played_teams:
+        params.exclude_previous = True
+        params.exclude_played_teams = True
     result = generate_matches(
-        preferences_id=ctx.preferences.id,
+        preferences_id=prefs.id,
         browser_session_id=ctx.browser_session_id,
         params=params,
     )
@@ -344,6 +359,10 @@ def api_preferences_view(request):
 
     exclude_prev = _opt_bool("exclude_previous")
     exclude_teams = _opt_bool("exclude_played_teams")
+    if exclude_prev is not None or exclude_teams is not None:
+        unified = bool(exclude_prev) or bool(exclude_teams)
+        exclude_prev = unified
+        exclude_teams = unified
 
     min_s = parse_strength_strict(raw["min_strength"]) if "min_strength" in raw else None
     max_s = parse_strength_strict(raw["max_strength"]) if "max_strength" in raw else None
