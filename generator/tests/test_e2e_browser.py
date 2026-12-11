@@ -154,14 +154,14 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
                 )
 
             responsive_viewports = [
-                (1440, 900, None),
-                (1280, 720, "laptop_fc27_generator.png"),
-                (1024, 768, None),
-                (768, 1024, "tablet_fc27_generator.png"),
-                (390, 844, "mobile_fc27_generator.png"),
-                (360, 640, None),
+                (1440, 900, None, True),
+                (1280, 620, "laptop_fc27_generator.png", True),
+                (1024, 580, None, True),
+                (768, 1024, "tablet_fc27_generator.png", True),
+                (390, 844, "mobile_fc27_generator.png", False),
+                (360, 640, None, False),
             ]
-            for vw, vh, shot_name in responsive_viewports:
+            for vw, vh, shot_name, expect_two_col in responsive_viewports:
                 page2.set_viewport_size({"width": vw, "height": vh})
                 page2.goto(f"{self.live_server_url}/match-generator", wait_until="networkidle")
                 page2.evaluate("window.scrollTo(0, 0)")
@@ -177,6 +177,14 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
                     vh,
                     f"Generate button below fold at {vw}x{vh}: bottom={btn_box['y'] + btn_box['height']} > {vh}",
                 )
+                if expect_two_col:
+                    filters_box = page2.locator("#filters-panel").bounding_box()
+                    arena_box = page2.locator("#match-arena-panel").bounding_box()
+                    self.assertGreater(
+                        arena_box["x"],
+                        filters_box["x"] + filters_box["width"],
+                        f"Expected 2 columns (teams on right) at {vw}x{vh}",
+                    )
                 if shot_name:
                     page2.screenshot(path=str(SCREENSHOT_DIR / shot_name))
 

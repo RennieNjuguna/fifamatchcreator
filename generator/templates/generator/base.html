@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261211c">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261211d">
 </head>
 <body class="min-h-full flex flex-col bg-[#030712] text-slate-100 font-sans antialiased selection:bg-cyan-400/30 selection:text-white">
   <header class="sticky top-0 z-30 bg-[#020817]/85 backdrop-blur-xl border-b border-cyan-400/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 sm:py-2.5 flex items-center justify-between gap-4">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-4">
       <a href="{% url 'match_generator' %}" class="inline-flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-lg transition-transform hover:scale-[1.02]">
-        <img src="{% static 'img/logo.svg' %}" alt="FIFA Match Creator" class="h-11 sm:h-12 lg:h-14 w-auto drop-shadow-[0_0_12px_rgba(237,182,7,0.22)]">
+        <img src="{% static 'img/logo.svg' %}" alt="FIFA Match Creator" class="h-10 sm:h-11 lg:h-12 w-auto drop-shadow-[0_0_12px_rgba(237,182,7,0.22)]">
       </a>
 
       <nav class="hidden md:flex items-center gap-5 lg:gap-7 text-sm" aria-label="Main navigation">
@@ -98,7 +98,7 @@
     </div>
   </footer>
 
-  <script src="{% static 'js/nav.js' %}?v=20261211c"></script>
+  <script src="{% static 'js/nav.js' %}?v=20261211d"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

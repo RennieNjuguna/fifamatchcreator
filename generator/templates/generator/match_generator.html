@@ -9,8 +9,8 @@
 <div class="fixed inset-0 -z-10 bg-slate-950/70 bg-futuristic-grid"></div>
 
 <section class="relative">
-  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-4 lg:py-5">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 sm:mb-4">
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 sm:py-2.5">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-2.5">
       <h1 class="ea-title">EA Sports FC 27 Generator</h1>
       <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-cyan-300/80 border border-cyan-400/20 bg-slate-950/70 rounded-full px-3 py-1">
         <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" aria-hidden="true"></span>
@@ -19,11 +19,11 @@
     </div>
 
     <form id="generator-form"
-          class="grid grid-cols-1 lg:grid-cols-[minmax(365px,420px)_1fr] lg:grid-rows-[auto_1fr] gap-3 sm:gap-4 lg:gap-x-7 lg:gap-y-3 items-start"
+          class="grid grid-cols-1 md:grid-cols-[minmax(325px,390px)_1fr] lg:grid-cols-[minmax(365px,415px)_1fr] md:grid-rows-[auto_1fr] gap-2.5 md:gap-x-5 lg:gap-x-7 md:gap-y-0 items-start"
           novalidate>
-      <!-- Left Column Row 1 (Desktop) / Below Actions (Mobile & Tablet): Futuristic HUD Filters Card -->
+      <!-- Left Column Row 1 (Tablet/Desktop) / Below Actions (Mobile): Futuristic HUD Filters Card -->
       <div id="filters-panel"
-           class="order-3 lg:order-none lg:col-start-1 lg:row-start-1 hud-panel rounded-2xl p-3.5 sm:p-4 space-y-2.5 min-w-0">
+           class="order-3 md:order-none md:col-start-1 md:row-start-1 hud-panel rounded-2xl md:rounded-b-none md:border-b-0 p-3 sm:px-3.5 sm:pt-3 sm:pb-2 space-y-1.5 min-w-0">
         <div class="flex items-center justify-between">
           <h2 class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-cyan-300/90">Filters</h2>
           <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" aria-hidden="true"></span>
@@ -37,14 +37,14 @@
 
         <!-- Gender Pill Selector -->
         <div>
-          <span class="block text-xs font-medium mb-1 text-slate-200">Gender</span>
+          <span class="block text-xs font-medium mb-0.5 text-slate-200">Gender</span>
           <div role="radiogroup" aria-label="Gender"
                class="grid grid-cols-3 rounded-full border border-white/10 bg-slate-950/90 p-0.5 gap-1 shadow-inner">
             <button type="button"
                     role="radio"
                     data-gender-option="men"
                     aria-checked="{% if initial_gender == 'men' %}true{% else %}false{% endif %}"
-                    class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'men' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="gender-pill flex items-center justify-center gap-1.5 py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'men' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="10" cy="14" r="6"></circle>
                 <path d="M21 3l-6.75 6.75"></path>
@@ -56,7 +56,7 @@
                     role="radio"
                     data-gender-option="women"
                     aria-checked="{% if initial_gender == 'women' %}true{% else %}false{% endif %}"
-                    class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'women' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="gender-pill flex items-center justify-center gap-1.5 py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'women' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <circle cx="12" cy="9" r="6"></circle>
                 <path d="M12 15v7"></path>
@@ -68,7 +68,7 @@
                     role="radio"
                     data-gender-option="mixed"
                     aria-checked="{% if initial_gender == 'mixed' %}true{% else %}false{% endif %}"
-                    class="gender-pill flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'mixed' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="gender-pill flex items-center justify-center gap-1.5 py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_gender == 'mixed' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               <span class="inline-flex items-center gap-0.5" aria-hidden="true">
                 <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="10" cy="14" r="6"></circle>
@@ -88,7 +88,7 @@
 
         <!-- Team Type Pill Selector -->
         <div>
-          <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center justify-between mb-0.5">
             <span class="text-xs font-medium text-slate-200">Team Type</span>
             <span class="text-[11px] font-mono text-cyan-300/75">Same-type only</span>
           </div>
@@ -98,53 +98,53 @@
                     role="radio"
                     data-team-type-option="all"
                     aria-checked="{% if initial_team_type == 'all' %}true{% else %}false{% endif %}"
-                    class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'all' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="team-type-pill py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'all' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               All
             </button>
             <button type="button"
                     role="radio"
                     data-team-type-option="club"
                     aria-checked="{% if initial_team_type == 'club' %}true{% else %}false{% endif %}"
-                    class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'club' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="team-type-pill py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'club' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               Club
             </button>
             <button type="button"
                     role="radio"
                     data-team-type-option="country"
                     aria-checked="{% if initial_team_type == 'country' %}true{% else %}false{% endif %}"
-                    class="team-type-pill py-1.5 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'country' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
+                    class="team-type-pill py-1 px-2 rounded-full text-xs font-semibold uppercase tracking-wide transition-all cursor-pointer {% if initial_team_type == 'country' %}pill-active-gold{% else %}text-slate-300 hover:text-white{% endif %}">
               Country
             </button>
           </div>
         </div>
 
         <!-- Compact Side-by-Side Min & Max Star Pickers -->
-        <div class="grid grid-cols-1 min-[440px]:grid-cols-2 lg:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-2 gap-2">
           <div>
-            <label id="min-strength-label" class="block text-xs font-medium mb-1 text-slate-200">Min strength</label>
-            <div class="flex items-center gap-1.5">
+            <label id="min-strength-label" class="block text-xs font-medium mb-0.5 text-slate-200">Min strength</label>
+            <div class="flex items-center gap-1">
               <div id="min-strength-picker"
                    role="radiogroup"
                    aria-labelledby="min-strength-label"
                    data-value="{{ preferences.preferred_min_strength|stringformat:'.1f' }}"
                    class="flex items-center gap-0.5">
               </div>
-              <span id="min-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-7">
+              <span id="min-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-6">
                 {{ preferences.preferred_min_strength|stringformat:'.1f' }}
               </span>
             </div>
           </div>
 
           <div>
-            <label id="max-strength-label" class="block text-xs font-medium mb-1 text-slate-200">Max strength</label>
-            <div class="flex items-center gap-1.5">
+            <label id="max-strength-label" class="block text-xs font-medium mb-0.5 text-slate-200">Max strength</label>
+            <div class="flex items-center gap-1">
               <div id="max-strength-picker"
                    role="radiogroup"
                    aria-labelledby="max-strength-label"
                    data-value="{{ preferences.preferred_max_strength|stringformat:'.1f' }}"
                    class="flex items-center gap-0.5">
               </div>
-              <span id="max-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-7">
+              <span id="max-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-6">
                 {{ preferences.preferred_max_strength|stringformat:'.1f' }}
               </span>
             </div>
@@ -152,9 +152,9 @@
         </div>
 
         <!-- Compact Side-by-Side Country & Division -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-2">
           <div class="min-w-0">
-            <label for="country-select" class="block text-xs font-medium mb-1 text-slate-200">Country</label>
+            <label for="country-select" class="block text-xs font-medium mb-0.5 text-slate-200">Country</label>
             <select id="country-select"
                     name="country"
                     class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white placeholder-slate-400 px-2.5 py-1.5 text-sm hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 transition-colors">
@@ -166,7 +166,7 @@
           </div>
 
           <div class="min-w-0">
-            <label for="division-select" class="block text-xs font-medium mb-1 text-slate-200/90">Division</label>
+            <label for="division-select" class="block text-xs font-medium mb-0.5 text-slate-200/90">Division</label>
             <select id="division-select"
                     name="division"
                     disabled
@@ -177,13 +177,13 @@
         </div>
 
         <!-- Inline Number of Matches -->
-        <div class="flex items-center justify-between gap-3 pt-0.5">
+        <div class="flex items-center justify-between gap-3">
           <label for="match-count-input" class="text-xs font-medium text-slate-200 shrink-0">Number of matches</label>
           <div class="flex items-center gap-1.5 w-32">
             <button type="button"
                     id="count-dec-btn"
                     aria-label="Decrease number of matches"
-                    class="w-8 h-8 rounded-xl border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold shrink-0">
+                    class="w-8 h-7 rounded-lg border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold shrink-0">
               −
             </button>
             <input id="match-count-input"
@@ -192,22 +192,22 @@
                    min="1"
                    max="20"
                    value="1"
-                   class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white font-mono text-center px-2 py-1.5 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
+                   class="w-full rounded-lg border border-slate-700/90 bg-slate-900/90 text-white font-mono text-center px-2 py-1 text-sm tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
             <button type="button"
                     id="count-inc-btn"
                     aria-label="Increase number of matches"
-                    class="w-8 h-8 rounded-xl border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold shrink-0">
+                    class="w-8 h-7 rounded-lg border border-slate-700/90 bg-slate-900/90 text-slate-200 hover:text-white hover:border-cyan-400/50 transition-colors font-semibold shrink-0">
               +
             </button>
           </div>
         </div>
 
         <!-- Repetition Prevention -->
-        <div class="rounded-xl border border-cyan-400/15 bg-slate-950/60 px-3 py-2.5 space-y-2">
+        <div class="rounded-xl border border-cyan-400/15 bg-slate-950/60 px-3 py-1.5 space-y-1">
           <label for="exclude-previous-toggle" class="flex items-center justify-between gap-3 cursor-pointer">
             <div class="min-w-0">
-              <span class="block text-xs sm:text-sm font-medium text-slate-100">Exclude Previous Pairings &amp; Played Teams</span>
-              <span class="block text-[11px] text-slate-400 mt-0.5">Skip repeated matchups and played teams</span>
+              <span class="block text-xs sm:text-sm font-medium text-slate-100 leading-tight">Exclude Previous Pairings &amp; Played Teams</span>
+              <span class="block text-[11px] text-slate-400 leading-tight">Skip repeated matchups and played teams</span>
             </div>
             <span class="relative inline-flex items-center shrink-0">
               <input id="exclude-previous-toggle"
@@ -218,7 +218,7 @@
             </span>
           </label>
 
-          <div class="pt-1.5 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-slate-400">
+          <div class="pt-1 border-t border-white/10 flex items-center justify-between gap-2 text-xs text-slate-400">
             <span id="exclusion-status-text" class="font-mono text-[11px] truncate">
               {{ history_summary.excluded_pairings_count }} pairings · {{ history_summary.excluded_teams_count }} teams excluded
             </span>
@@ -231,30 +231,30 @@
         </div>
       </div>
 
-      <!-- Sticky CTA Dock on Mobile/Tablet (below Cards, above Filters) & Left-Column CTA Card on Desktop -->
+      <!-- Sticky CTA Dock on Mobile (below Cards, above Filters) & Unified Bottom of Left Card on Tablet/Desktop -->
       <div id="generator-actions"
-           class="order-2 lg:order-none lg:col-start-1 lg:row-start-2 lg:self-start sticky bottom-2 z-20 lg:static hud-panel rounded-2xl p-2.5 sm:p-3.5 space-y-2 min-w-0">
-        <div class="flex flex-col sm:flex-row lg:flex-col gap-2">
+           class="order-2 md:order-none md:col-start-1 md:row-start-2 md:self-start sticky bottom-2 z-20 md:static hud-panel rounded-2xl md:rounded-t-none md:border-t-0 p-2 sm:px-3.5 sm:pt-1.5 sm:pb-3 space-y-1.5 min-w-0">
+        <div class="flex flex-col sm:flex-row md:flex-col gap-2">
           <button id="generate-match-btn"
                   type="submit"
-                  class="btn-futuristic-gold w-full py-2.5 sm:py-3 rounded-full font-bold tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  class="btn-futuristic-gold w-full py-2.5 rounded-full font-bold tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
             Generate Match
           </button>
 
           <button id="shuffle-match-btn"
                   type="button"
-                  class="hidden w-full py-2 sm:py-2.5 rounded-full text-sm font-semibold text-cyan-100 border border-cyan-400/30 bg-slate-900/80 hover:border-cyan-300/60 hover:bg-cyan-500/10 hover:shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  class="hidden w-full py-2 rounded-full text-sm font-semibold text-cyan-100 border border-cyan-400/30 bg-slate-900/80 hover:border-cyan-300/60 hover:bg-cyan-500/10 hover:shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
             Shuffle / Regenerate
           </button>
         </div>
 
         <p id="generator-error" class="hidden text-xs sm:text-sm text-rose-400 text-center" role="alert"></p>
-        <p id="generator-info" class="hidden text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 text-center" role="status"></p>
+        <p id="generator-info" class="hidden text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-1.5 text-center" role="status"></p>
       </div>
 
-      <!-- Right Column (Desktop) / First Above-the-Fold Block (Mobile & Tablet): Match Display Arena -->
+      <!-- Right Column (Tablet/Desktop) / First Above-the-Fold Block (Mobile): Match Display Arena -->
       <div id="match-arena-panel"
-           class="order-1 lg:order-none lg:col-start-2 lg:row-start-1 lg:row-span-2 space-y-3 min-w-0">
+           class="order-1 md:order-none md:col-start-2 md:row-start-1 md:row-span-2 space-y-3 min-w-0">
         {% if locked_team %}
         <div class="hud-panel flex flex-wrap items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-xs sm:text-sm">
           <span class="text-slate-200">
@@ -271,7 +271,7 @@
           <div class="flex items-stretch gap-2 sm:gap-4">
             <!-- Home Card -->
             {% if locked_team %}
-            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all {% if locked_team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
+            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all {% if locked_team.gender == 'men' %}team-card-men{% else %}team-card-women{% endif %}">
               <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">Home</span>
               <div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full animate-reveal">
                 {% if locked_team.logo_url %}
@@ -305,10 +305,10 @@
               </div>
             </div>
             {% else %}
-            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all">
+            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all">
               <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">Home</span>
               <div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full">
-                <div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
+                <div class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
                 <div class="text-center w-full">
                   <p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">---</p>
                   <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate h-4 sm:h-5">—</p>
@@ -317,7 +317,7 @@
                 <div class="mt-1">
                   <div class="flex items-center gap-0.5" aria-hidden="true">
                     {% for _ in "12345" %}
-                    <svg viewBox="0 0 20 20" class="w-4 h-4 sm:w-7 sm:h-7" fill="none">
+                    <svg viewBox="0 0 20 20" class="w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7" fill="none">
                       <path fill="rgba(255,255,255,0.12)" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
                     </svg>
                     {% endfor %}
@@ -328,16 +328,16 @@
             {% endif %}
 
             <div class="flex items-center justify-center px-0.5 sm:px-1">
-              <div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">
+              <div class="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-xs lg:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">
                 vs
               </div>
             </div>
 
             <!-- Away Placeholder Card -->
-            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all">
+            <div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all">
               <span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">Away</span>
               <div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full">
-                <div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
+                <div class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>
                 <div class="text-center w-full">
                   <p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">---</p>
                   <p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate h-4 sm:h-5">—</p>
@@ -346,7 +346,7 @@
                 <div class="mt-1">
                   <div class="flex items-center gap-0.5" aria-hidden="true">
                     {% for _ in "12345" %}
-                    <svg viewBox="0 0 20 20" class="w-4 h-4 sm:w-7 sm:h-7" fill="none">
+                    <svg viewBox="0 0 20 20" class="w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7" fill="none">
                       <path fill="rgba(255,255,255,0.12)" d="M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z"></path>
                     </svg>
                     {% endfor %}
@@ -408,5 +408,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_generator.js' %}?v=20261211c"></script>
+<script src="{% static 'js/match_generator.js' %}?v=20261211d"></script>
 {% endblock %}

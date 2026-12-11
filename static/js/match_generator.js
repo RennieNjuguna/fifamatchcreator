@@ -134,8 +134,8 @@
       const leftVal = (i - 0.5).toFixed(1);
       const rightVal = i.toFixed(1);
       html +=
-        '<div class="relative inline-block w-6 h-6 xl:w-7 xl:h-7">' +
-        createStarSvg(states[i - 1], prefix + "-" + i, "w-6 h-6 xl:w-7 xl:h-7", isPreview) +
+        '<div class="relative inline-block w-5 h-5 lg:w-6 lg:h-6 xl:w-7 xl:h-7">' +
+        createStarSvg(states[i - 1], prefix + "-" + i, "w-5 h-5 lg:w-6 lg:h-6 xl:w-7 xl:h-7", isPreview) +
         '<button type="button" role="radio" data-star-val="' + leftVal + '" aria-label="' + leftVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === leftVal) + '" class="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-l"></button>' +
         '<button type="button" role="radio" data-star-val="' + rightVal + '" aria-label="' + rightVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === rightVal) + '" class="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-r"></button>' +
         "</div>";
@@ -355,11 +355,11 @@
         "</div>";
 
     const stars = (team.stars || getStarStates(parseFloat(team.strength))).map((st, idx) =>
-      createStarSvg(st, uidPrefix + "-" + idx, "w-4 h-4 sm:w-7 sm:h-7", false)
+      createStarSvg(st, uidPrefix + "-" + idx, "w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7", false)
     );
 
     return (
-      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all ' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all ' +
       glowClass +
       '">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">' +
@@ -406,15 +406,15 @@
   function renderPlaceholderCard(sideLabel) {
     let emptyStars = "";
     for (let i = 0; i < 5; i += 1) {
-      emptyStars += createStarSvg("empty", "ph-" + sideLabel + "-" + i, "w-4 h-4 sm:w-7 sm:h-7", false);
+      emptyStars += createStarSvg("empty", "ph-" + sideLabel + "-" + i, "w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7", false);
     }
     return (
-      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-5 transition-all">' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">' +
       escapeHtml(sideLabel) +
       "</span>" +
       '<div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full">' +
-      '<div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
+      '<div class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
       '<div class="text-center w-full">' +
       '<p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">---</p>' +
       '<p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate h-4 sm:h-5">—</p>' +
@@ -431,7 +431,7 @@
   function renderVsBadge() {
     return (
       '<div class="flex items-center justify-center px-0.5 sm:px-1">' +
-      '<div class="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
+      '<div class="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-xs lg:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
       "</div>"
     );
   }
@@ -558,7 +558,7 @@
           infoEl.textContent = data.info_message;
           infoEl.classList.remove("hidden");
         }
-        if (window.innerWidth < 1024 && matchDisplayArea) {
+        if (window.innerWidth < 768 && matchDisplayArea) {
           const rect = matchDisplayArea.getBoundingClientRect();
           if (rect.top < 64) {
             matchDisplayArea.scrollIntoView({ behavior: "smooth", block: "start" });
