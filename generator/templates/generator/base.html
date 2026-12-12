@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Saira+Condensed:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261212a">
+  <link rel="stylesheet" href="{% static 'css/styles.css' %}?v=20261212b">
 </head>
 <body class="min-h-full flex flex-col bg-[#030712] text-slate-100 font-sans antialiased selection:bg-cyan-400/30 selection:text-white">
   <header class="sticky top-0 z-30 bg-[#020817]/85 backdrop-blur-xl border-b border-cyan-400/15 shadow-[0_8px_32px_rgba(0,0,0,0.45)]">
@@ -74,7 +74,8 @@
         <a href="{% url 'match_history' %}"
            class="py-1.5 flex items-center justify-between {% if active_nav == 'history' %}text-white font-semibold border-l-2 border-secondary pl-3{% else %}text-slate-300 hover:text-cyan-200 pl-3{% endif %}">
           <span>Match History</span>
-          <span class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 {% if not history_summary or history_summary.total_matches == 0 %}hidden{% endif %}">
+          <span id="mobile-nav-history-badge"
+                class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-400/15 border border-cyan-400/30 text-cyan-200 {% if not history_summary or history_summary.total_matches == 0 %}hidden{% endif %}">
             {% if history_summary %}{{ history_summary.total_matches }}{% else %}0{% endif %}
           </span>
         </a>
@@ -98,7 +99,7 @@
     </div>
   </footer>
 
-  <script src="{% static 'js/nav.js' %}?v=20261212a"></script>
+  <script src="{% static 'js/nav.js' %}?v=20261212b"></script>
   {% block scripts %}{% endblock %}
 </body>
 </html>

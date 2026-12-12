@@ -16,6 +16,7 @@ from generator.services.history import (
     get_history_batches,
     get_history_summary,
     reset_exclusion_list,
+    reset_history_and_exclusions,
 )
 from generator.services.match_generator import (
     GenerationParams,
@@ -340,6 +341,28 @@ class MatchGeneratorServiceTests(TestCase):
         # Clear match history WITHOUT resetting preferences
         clear_match_history(self.prefs)
         self.assertEqual(GenerationBatch.objects.filter(preferences=self.prefs).count(), 0)
+        self.prefs.refresh_from_db()
+        self.assertTrue(self.prefs.exclude_previous_matches)
+        self.assertTrue(self.prefs.exclude_played_teams)
+
+        # Generate again, then verify combined atomic reset_history_and_exclusions
+        generate_matches(
+            self.prefs.id,
+            "curr-session",
+            GenerationParams(
+                gender="men",
+                team_type="club",
+                count=1,
+                exclude_previous=True,
+                exclude_played_teams=True,
+            ),
+        )
+        counts = reset_history_and_exclusions(self.prefs)
+        self.assertEqual(counts["deleted_matches"], 1)
+        self.assertGreaterEqual(counts["deleted_exclusions"], 3)
+        self.assertEqual(GeneratedMatch.objects.filter(batch__preferences=self.prefs).count(), 0)
+        self.assertEqual(ExcludedPairing.objects.filter(preferences=self.prefs).count(), 0)
+        self.assertEqual(ExcludedTeam.objects.filter(preferences=self.prefs).count(), 0)
         self.prefs.refresh_from_db()
         self.assertTrue(self.prefs.exclude_previous_matches)
         self.assertTrue(self.prefs.exclude_played_teams)

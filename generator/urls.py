@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/generate/", views.api_generate_view, name="api_generate"),
     path("api/preferences/", views.api_preferences_view, name="api_preferences"),
     path("api/history/delete-match/<int:match_id>/", views.api_delete_match_view, name="api_delete_match"),
+    path("api/history/reset/", views.api_reset_history_and_exclusions_view, name="api_reset_history_and_exclusions"),
     path("api/history/clear/", views.api_clear_history_view, name="api_clear_history"),
     path("api/exclusions/reset/", views.api_reset_exclusions_view, name="api_reset_exclusions"),
 ]

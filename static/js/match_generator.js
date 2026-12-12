@@ -25,6 +25,7 @@
   const historySummaryText = document.getElementById("history-summary-text");
   const batchIndicatorPill = document.getElementById("batch-indicator-pill");
   const navHistoryBadge = document.getElementById("nav-history-badge");
+  const mobileNavHistoryBadge = document.getElementById("mobile-nav-history-badge");
 
   const STAR_PATH =
     "M10 1l2.39 4.84 5.34.78-3.86 3.76.91 5.32L10 13.27l-4.78 2.51.91-5.32L2.27 6.62l5.34-.78z";
@@ -300,10 +301,6 @@
         exclPairings + " pairings · " + exclTeams + " teams excluded";
     }
 
-    if (inlineResetBtn && typeof exclPairings === "number") {
-      inlineResetBtn.classList.toggle("hidden", exclPairings === 0 && exclTeams === 0);
-    }
-
     const histTotal =
       typeof data.history_total_count === "number"
         ? data.history_total_count
@@ -317,11 +314,16 @@
         ? data.previous_session_history_count
         : data.previous_session_matches;
 
+    if (inlineResetBtn && typeof exclPairings === "number") {
+      const hasAny = exclPairings > 0 || exclTeams > 0 || (typeof histTotal === "number" && histTotal > 0);
+      inlineResetBtn.classList.toggle("hidden", !hasAny);
+    }
+
     if (historySummaryText && typeof histTotal === "number") {
       historySummaryText.innerHTML =
         'History: <strong class="text-white">' +
         histTotal +
-        '</strong> match(es) <span class="text-zinc-400">(' +
+        '</strong> match(es) <span class="text-slate-400">(' +
         histCurr +
         " current session · " +
         histPrev +
@@ -331,6 +333,13 @@
     if (navHistoryBadge && typeof histTotal === "number") {
       navHistoryBadge.textContent = String(histTotal);
       navHistoryBadge.classList.toggle("hidden", histTotal === 0);
+    }
+    if (mobileNavHistoryBadge && typeof histTotal === "number") {
+      mobileNavHistoryBadge.textContent = String(histTotal);
+      mobileNavHistoryBadge.classList.toggle("hidden", histTotal === 0);
+    }
+    if (batchIndicatorPill && histTotal === 0) {
+      batchIndicatorPill.classList.add("hidden");
     }
   }
 
@@ -634,7 +643,7 @@
   if (inlineResetBtn) {
     inlineResetBtn.addEventListener("click", async function () {
       try {
-        const resp = await fetch("/api/exclusions/reset/", {
+        const resp = await fetch("/api/history/reset/", {
           method: "POST",
           credentials: "same-origin",
           headers: { "X-CSRFToken": getCsrfToken() },
@@ -643,7 +652,7 @@
           const data = await resp.json();
           updateCounters(data);
           errorEl.classList.add("hidden");
-          infoEl.textContent = "Exclusion list reset. Previously generated pairings can now be drawn again.";
+          infoEl.textContent = "Match history cleared and exclusion list reset. All teams and matchups can be drawn again.";
           infoEl.classList.remove("hidden");
         }
       } catch (_) {

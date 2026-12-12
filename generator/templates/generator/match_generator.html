@@ -224,8 +224,9 @@
             </span>
             <button type="button"
                     id="inline-reset-exclusions-btn"
-                    class="text-cyan-300 hover:text-cyan-200 hover:underline font-medium shrink-0 cursor-pointer {% if history_summary.excluded_pairings_count == 0 and history_summary.excluded_teams_count == 0 %}hidden{% endif %}">
-              Reset
+                    title="Clear match history and reset exclusions"
+                    class="text-cyan-300 hover:text-cyan-200 hover:underline font-medium shrink-0 cursor-pointer {% if history_summary.excluded_pairings_count == 0 and history_summary.excluded_teams_count == 0 and history_summary.total_matches == 0 %}hidden{% endif %}">
+              Clear &amp; Reset
             </button>
           </div>
         </div>
@@ -408,5 +409,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_generator.js' %}?v=20261212a"></script>
+<script src="{% static 'js/match_generator.js' %}?v=20261212b"></script>
 {% endblock %}

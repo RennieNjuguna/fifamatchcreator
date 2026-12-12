@@ -1,8 +1,7 @@
 (function () {
   const excludeToggle = document.getElementById("history-exclude-toggle");
   const excludeLabel = document.getElementById("history-exclude-label");
-  const resetExclusionsBtn = document.getElementById("reset-exclusions-btn");
-  const clearHistoryBtn = document.getElementById("clear-history-btn");
+  const resetHistoryBtn = document.getElementById("reset-history-btn");
   const feedbackEl = document.getElementById("history-feedback");
   const batchesContainer = document.getElementById("history-batches-container");
 
@@ -12,6 +11,7 @@
   const statExcluded = document.getElementById("stat-excluded-pairings");
   const statExcludedTeams = document.getElementById("stat-excluded-teams");
   const navHistoryBadge = document.getElementById("nav-history-badge");
+  const mobileNavHistoryBadge = document.getElementById("mobile-nav-history-badge");
 
   function getCookie(name) {
     const cookies = document.cookie ? document.cookie.split(";") : [];
@@ -65,6 +65,10 @@
       navHistoryBadge.textContent = String(data.total_matches);
       navHistoryBadge.classList.toggle("hidden", data.total_matches === 0);
     }
+    if (mobileNavHistoryBadge && typeof data.total_matches === "number") {
+      mobileNavHistoryBadge.textContent = String(data.total_matches);
+      mobileNavHistoryBadge.classList.toggle("hidden", data.total_matches === 0);
+    }
   }
 
   function renderEmptyStateIfNeeded() {
@@ -72,10 +76,10 @@
     const remainingBatches = batchesContainer.querySelectorAll(".history-batch-card");
     if (remainingBatches.length === 0) {
       batchesContainer.innerHTML =
-        '<div id="history-empty-state" class="rounded-2xl border border-white/10 bg-black/75 backdrop-blur-sm p-10 text-center">' +
+        '<div id="history-empty-state" class="hud-panel rounded-2xl p-10 text-center">' +
         '<p class="text-base font-semibold text-white mb-2">No generated matches recorded yet</p>' +
-        '<p class="text-sm text-zinc-400 mb-6">Head to the Match Generator to draw your first Club vs Club or Country vs Country match-up.</p>' +
-        '<a href="/match-generator" class="inline-block py-2.5 px-6 rounded-full font-semibold text-primary bg-secondary hover:opacity-85 transition-opacity">Go to Match Generator</a>' +
+        '<p class="text-sm text-slate-400 mb-6">Head to the Match Generator to draw your first Club vs Club or Country vs Country match-up.</p>' +
+        '<a href="/match-generator" class="btn-futuristic-gold inline-block py-2.5 px-6 rounded-full font-bold">Go to Match Generator</a>' +
         "</div>";
     }
   }
@@ -113,32 +117,10 @@
     });
   }
 
-  if (resetExclusionsBtn) {
-    resetExclusionsBtn.addEventListener("click", async function () {
+  if (resetHistoryBtn) {
+    resetHistoryBtn.addEventListener("click", async function () {
       try {
-        const resp = await fetch("/api/exclusions/reset/", {
-          method: "POST",
-          credentials: "same-origin",
-          headers: { "X-CSRFToken": getCsrfToken() },
-        });
-        const data = await resp.json();
-        updateSummaryStats(data);
-        showFeedback(
-          "Exclusion list reset (" +
-            data.deleted_count +
-            " pairing(s) cleared). Match history records were preserved.",
-          "info"
-        );
-      } catch (_) {
-        showFeedback("Could not reset exclusion list.", "error");
-      }
-    });
-  }
-
-  if (clearHistoryBtn) {
-    clearHistoryBtn.addEventListener("click", async function () {
-      try {
-        const resp = await fetch("/api/history/clear/", {
+        const resp = await fetch("/api/history/reset/", {
           method: "POST",
           credentials: "same-origin",
           headers: { "X-CSRFToken": getCsrfToken() },
@@ -149,12 +131,14 @@
         renderEmptyStateIfNeeded();
         showFeedback(
           "Cleared " +
-            data.deleted_count +
-            " match history record(s). Preferences and exclusion list remain intact.",
-          "warn"
+            data.deleted_matches +
+            " match(es) and reset " +
+            data.deleted_exclusions +
+            " exclusion record(s). Exclusion toggle preference stays unchanged.",
+          "info"
         );
       } catch (_) {
-        showFeedback("Could not clear match history.", "error");
+        showFeedback("Could not clear match history and exclusions.", "error");
       }
     });
   }

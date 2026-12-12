@@ -11,11 +11,10 @@ from django.views.decorators.http import require_GET, require_POST
 
 from generator.models import Team, UserPreferences, WeeklyFeaturedMatch
 from generator.services.history import (
-    clear_match_history,
     delete_match_record,
     get_history_batches,
     get_history_summary,
-    reset_exclusion_list,
+    reset_history_and_exclusions,
 )
 from generator.services.identity import attach_identity_cookies, resolve_visitor_context
 from generator.services.match_generator import (
@@ -401,23 +400,24 @@ def api_delete_match_view(request, match_id: int):
     return attach_identity_cookies(response, ctx)
 
 
+def _reset_all_response(request):
+    ctx = resolve_visitor_context(request)
+    deleted = reset_history_and_exclusions(ctx.preferences)
+    summary = get_history_summary(ctx.preferences, ctx.browser_session_id)
+    response = JsonResponse({"success": True, **deleted, **summary})
+    return attach_identity_cookies(response, ctx)
+
+
+@require_POST
+def api_reset_history_and_exclusions_view(request):
+    return _reset_all_response(request)
+
+
 @require_POST
 def api_clear_history_view(request):
-    ctx = resolve_visitor_context(request)
-    deleted_count = clear_match_history(ctx.preferences)
-    summary = get_history_summary(ctx.preferences, ctx.browser_session_id)
-    response = JsonResponse({"success": True, "deleted_count": deleted_count, **summary})
-    return attach_identity_cookies(response, ctx)
+    return _reset_all_response(request)
 
 
 @require_POST
 def api_reset_exclusions_view(request):
-    ctx = resolve_visitor_context(request)
-    raw = _parse_json_body(request)
-    scope = str(raw.get("scope", "all")).lower().strip()
-    if scope not in {"all", "pairings", "teams"}:
-        scope = "all"
-    deleted_count = reset_exclusion_list(ctx.preferences, scope=scope)
-    summary = get_history_summary(ctx.preferences, ctx.browser_session_id)
-    response = JsonResponse({"success": True, "deleted_count": deleted_count, **summary})
-    return attach_identity_cookies(response, ctx)
+    return _reset_all_response(request)

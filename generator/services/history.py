@@ -120,3 +120,15 @@ def reset_exclusion_list(preferences: UserPreferences, scope: str = "all") -> in
         deleted_teams, _ = ExcludedTeam.objects.filter(preferences=preferences).delete()
         deleted_total += deleted_teams
     return deleted_total
+
+
+@transaction.atomic
+def reset_history_and_exclusions(preferences: UserPreferences) -> Dict[str, int]:
+    """Clear all match history and reset active pairing/team exclusions together while preserving preferences."""
+    deleted_matches = clear_match_history(preferences)
+    deleted_exclusions = reset_exclusion_list(preferences, scope="all")
+    return {
+        "deleted_matches": deleted_matches,
+        "deleted_exclusions": deleted_exclusions,
+        "deleted_count": deleted_matches + deleted_exclusions,
+    }

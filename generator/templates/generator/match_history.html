@@ -14,7 +14,7 @@
       <div>
         <h1 class="ea-title">Match History</h1>
         <p class="text-sm text-slate-300 mt-2">
-          Track generated batches, distinguish current vs. prior browser sessions, and manage match exclusions independently.
+          Track generated batches, distinguish current vs. prior browser sessions, and manage match history &amp; exclusions in one click.
         </p>
       </div>
       <a href="{% url 'match_generator' %}"
@@ -68,17 +68,12 @@
           </label>
         </div>
 
-        <!-- Separate Operations: Reset Exclusions vs Clear Match History -->
+        <!-- Unified Reset: Clear Match History & Exclusions Together -->
         <div class="flex flex-wrap items-center gap-3">
           <button type="button"
-                  id="reset-exclusions-btn"
-                  class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 hover:shadow-[0_0_16px_rgba(34,211,238,0.2)] transition-all cursor-pointer">
-            Reset Exclusion List
-          </button>
-          <button type="button"
-                  id="clear-history-btn"
+                  id="reset-history-btn"
                   class="px-4 py-2 rounded-full text-xs sm:text-sm font-semibold border border-rose-400/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20 hover:shadow-[0_0_16px_rgba(244,63,94,0.2)] transition-all cursor-pointer">
-            Clear Match History
+            Clear History &amp; Reset Exclusions
           </button>
         </div>
       </div>
@@ -237,5 +232,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_history.js' %}?v=20261212a"></script>
+<script src="{% static 'js/match_history.js' %}?v=20261212b"></script>
 {% endblock %}

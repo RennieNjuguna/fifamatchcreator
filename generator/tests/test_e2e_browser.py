@@ -128,18 +128,25 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
             self.assertGreater(int(page2.locator("#stat-excluded-teams").inner_text()), 0)
             page2.screenshot(path=str(SCREENSHOT_DIR / "desktop_fc27_history.png"))
 
-            # Reset exclusions preserves match history
-            total_before_reset = int(page2.locator("#stat-total-matches").inner_text())
-            page2.locator("#reset-exclusions-btn").click()
+            # Unified Reset clears both match history and exclusion lists while preserving toggle state
+            page2.locator("#reset-history-btn").click()
             page2.wait_for_function(
-                "() => document.querySelector('#stat-excluded-teams').innerText === '0' && document.querySelector('#stat-excluded-pairings').innerText === '0'"
+                "() => document.querySelector('#stat-excluded-teams').innerText === '0' "
+                "&& document.querySelector('#stat-excluded-pairings').innerText === '0' "
+                "&& document.querySelector('#stat-total-matches').innerText === '0'"
             )
-            self.assertEqual(int(page2.locator("#stat-total-matches").inner_text()), total_before_reset)
-
-            # Clear match history preserves the unified exclusion toggle
-            page2.locator("#clear-history-btn").click()
-            page2.wait_for_function("() => document.querySelector('#stat-total-matches').innerText === '0'")
             self.assertTrue(page2.locator("#history-exclude-toggle").is_checked())
+
+            # Verify inline Clear & Reset button on homepage also clears both history & exclusions together
+            page2.goto(f"{self.live_server_url}/match-generator", wait_until="networkidle")
+            page2.locator("#generate-match-btn").click()
+            page2.wait_for_selector("#inline-reset-exclusions-btn:not(.hidden)")
+            page2.locator("#inline-reset-exclusions-btn").click()
+            page2.wait_for_function(
+                "() => document.querySelector('#exclusion-status-text').innerText.includes('0 pairings') "
+                "&& document.querySelector('#history-summary-text').innerText.includes('0 match(es)')"
+            )
+            self.assertTrue(page2.locator("#exclude-previous-toggle").is_checked())
 
             # 6. Check /teams (FC 27 database count = 838) and zero-scroll CTA + responsiveness on all screen sizes
             page2.goto(f"{self.live_server_url}/teams", wait_until="networkidle")

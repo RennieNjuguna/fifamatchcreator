@@ -200,8 +200,20 @@ class ViewsIntegrationTests(TestCase):
         self.assertTrue(pref_on["exclude_played_teams"])
 
         gen_html = client.get("/match-generator")
-        self.assertContains(gen_html, "match_generator.js?v=20261212a")
+        self.assertContains(gen_html, "match_generator.js?v=20261212b")
         self.assertNotContains(gen_html, "exclude-played-teams-toggle")
         hist_html = client.get("/match-history")
-        self.assertContains(hist_html, "match_history.js?v=20261212a")
+        self.assertContains(hist_html, "match_history.js?v=20261212b")
         self.assertNotContains(hist_html, "history-exclude-teams-toggle")
+        self.assertContains(hist_html, "reset-history-btn")
+        self.assertNotContains(hist_html, "reset-exclusions-btn")
+        self.assertNotContains(hist_html, "clear-history-btn")
+
+        # Unified /api/history/reset/ clears both history and exclusion lists while keeping toggle on
+        reset_resp = client.post("/api/history/reset/", content_type="application/json").json()
+        self.assertTrue(reset_resp["success"])
+        self.assertEqual(reset_resp["total_matches"], 0)
+        self.assertEqual(reset_resp["excluded_pairings_count"], 0)
+        self.assertEqual(reset_resp["excluded_teams_count"], 0)
+        self.assertTrue(reset_resp["exclude_previous_matches"])
+        self.assertTrue(reset_resp["exclude_played_teams"])
