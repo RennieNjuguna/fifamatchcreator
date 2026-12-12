@@ -151,7 +151,7 @@
         </div>
 
         <div class="overflow-x-auto -mx-2 px-2">
-          <table id="standings-table" class="w-full text-left border-collapse text-xs sm:text-sm min-w-[560px]">
+          <table id="standings-table" class="w-full text-left border-collapse text-xs sm:text-sm min-w-[600px]">
             <thead>
               <tr class="border-b border-cyan-400/20 text-[11px] font-mono uppercase tracking-wider text-slate-400">
                 <th class="py-2.5 px-2 text-center w-10">Pos</th>
@@ -164,7 +164,12 @@
                 <th class="py-2.5 px-1.5 text-center">GA</th>
                 <th class="py-2.5 px-1.5 text-center">GD</th>
                 <th class="py-2.5 px-2 text-center text-secondary">Pts</th>
-                <th class="py-2.5 px-2 hidden sm:table-cell text-right">Form</th>
+                <th class="py-2.5 px-2 text-right" title="Last 5 matches (oldest to latest; highlighted = last match)">
+                  <span class="inline-flex items-center gap-1 justify-end">
+                    <span>Form</span>
+                    <span class="text-cyan-300/80" aria-hidden="true">→</span>
+                  </span>
+                </th>
               </tr>
             </thead>
             <tbody id="standings-tbody" class="divide-y divide-white/5">
@@ -192,15 +197,21 @@
                   {% if row.gd > 0 %}+{{ row.gd }}{% else %}{{ row.gd }}{% endif %}
                 </td>
                 <td class="py-2.5 px-2 text-center font-mono font-bold tabular-nums text-secondary text-sm sm:text-base">{{ row.points }}</td>
-                <td class="py-2.5 px-2 hidden sm:table-cell text-right">
+                <td class="py-2.5 px-2 text-right">
                   <div class="inline-flex items-center gap-1 justify-end">
-                    {% for f in row.form %}
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-mono font-bold
-                      {% if f == 'W' %}bg-emerald-500/20 text-emerald-300 border border-emerald-400/30
-                      {% elif f == 'D' %}bg-slate-700/60 text-slate-200 border border-white/15
-                      {% else %}bg-rose-500/20 text-rose-300 border border-rose-400/30{% endif %}">
-                      {{ f }}
-                    </span>
+                    {% for item in row.form_details %}
+                      {% if item.is_latest and row.form_details|length > 1 %}
+                      <span class="text-[10px] font-mono text-cyan-300/75 px-0.5 select-none" aria-hidden="true">›</span>
+                      {% endif %}
+                      <span title="{{ item.tooltip }}"
+                            {% if item.is_latest %}data-form-latest="true" aria-label="Last match: {{ item.tooltip }}"{% endif %}
+                            class="inline-flex items-center justify-center rounded font-mono font-bold transition-opacity
+                              {% if item.is_latest %}w-6 h-6 text-[11px] ring-2 ring-white/85 shadow-[0_0_10px_rgba(255,255,255,0.22)]{% else %}w-5 h-5 text-[10px] opacity-65 hover:opacity-100{% endif %}
+                              {% if item.outcome == 'W' %}bg-emerald-500/25 text-emerald-200 border border-emerald-400/50
+                              {% elif item.outcome == 'D' %}bg-slate-700/80 text-slate-100 border border-white/25
+                              {% else %}bg-rose-500/25 text-rose-200 border border-rose-400/50{% endif %}">
+                        {{ item.outcome }}
+                      </span>
                     {% empty %}
                     <span class="text-[11px] text-slate-500">—</span>
                     {% endfor %}
@@ -210,6 +221,13 @@
               {% endfor %}
             </tbody>
           </table>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-400">
+          <span class="font-mono">Form direction: <span class="text-slate-300">Oldest → Latest</span></span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-3 h-3 rounded ring-2 ring-white/85 bg-emerald-500/30 border border-emerald-400/50" aria-hidden="true"></span>
+            <span>Highlighted badge = last match played (hover for score)</span>
+          </span>
         </div>
       </section>
 

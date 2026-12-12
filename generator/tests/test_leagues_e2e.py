@@ -144,13 +144,22 @@ class LeagueManagementE2ETests(StaticLiveServerTestCase):
                 "() => document.querySelector('#kpi-completed-matches').innerText.trim() === '0'"
             )
 
-            # Re-enter a score and check Team Performance selector
+            # Re-enter a score on Round 1 and Round 2 for a team to verify multi-match Form direction & latest highlight
             page.locator(f'[data-home-score-for="{first_fx_id}"]').fill("4")
             page.locator(f'[data-away-score-for="{first_fx_id}"]').fill("0")
             page.locator(f'[data-save-result-id="{first_fx_id}"]').click()
             page.wait_for_function(
                 "() => document.querySelector('#kpi-completed-matches').innerText.trim() === '1'"
             )
+            r2_first_fx_id = page.locator('.round-card[data-round-number="2"] .fixture-row').first.get_attribute("data-fixture-id")
+            page.locator(f'[data-home-score-for="{r2_first_fx_id}"]').fill("1")
+            page.locator(f'[data-away-score-for="{r2_first_fx_id}"]').fill("2")
+            page.locator(f'[data-save-result-id="{r2_first_fx_id}"]').click()
+            page.wait_for_function(
+                "() => document.querySelector('#kpi-completed-matches').innerText.trim() === '2'"
+            )
+            self.assertGreaterEqual(page.locator('#standings-tbody [data-form-latest="true"]').count(), 2)
+            page.screenshot(path=str(SCREENSHOT_DIR / "league_dashboard_form_desktop.png"))
             page.locator("#standings-tbody [data-inspect-team-id]").first.click()
             self.assertIn("4 - 0", page.locator("#team-performance-body").inner_text())
 

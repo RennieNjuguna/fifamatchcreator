@@ -103,26 +103,55 @@
         const gdText = row.gd > 0 ? "+" + row.gd : String(row.gd);
         const gdCls =
           row.gd > 0 ? "text-emerald-300" : row.gd < 0 ? "text-rose-300" : "text-slate-400";
-        const formHtml =
-          row.form && row.form.length
-            ? row.form
-                .map(function (f) {
-                  const fCls =
-                    f === "W"
-                      ? "bg-emerald-500/20 text-emerald-300 border-emerald-400/30"
-                      : f === "D"
-                      ? "bg-slate-700/60 text-slate-200 border-white/15"
-                      : "bg-rose-500/20 text-rose-300 border-rose-400/30";
-                  return (
-                    '<span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-mono font-bold border ' +
-                    fCls +
-                    '">' +
-                    L.escapeHtml(f) +
-                    "</span>"
-                  );
-                })
-                .join("")
-            : '<span class="text-[11px] text-slate-500">—</span>';
+        const formDetails =
+          row.form_details && row.form_details.length
+            ? row.form_details
+            : (row.form || []).map(function (f, idx, arr) {
+                return {
+                  outcome: f,
+                  tooltip: idx === arr.length - 1 ? "Latest match: " + f : f,
+                  is_latest: idx === arr.length - 1,
+                };
+              });
+
+        const formHtml = formDetails.length
+          ? formDetails
+              .map(function (item) {
+                const f = item.outcome;
+                const isLatest = Boolean(item.is_latest);
+                const fCls =
+                  f === "W"
+                    ? "bg-emerald-500/25 text-emerald-200 border-emerald-400/50"
+                    : f === "D"
+                    ? "bg-slate-700/80 text-slate-100 border-white/25"
+                    : "bg-rose-500/25 text-rose-200 border-rose-400/50";
+                const sizeCls = isLatest
+                  ? "w-6 h-6 text-[11px] ring-2 ring-white/85 shadow-[0_0_10px_rgba(255,255,255,0.22)]"
+                  : "w-5 h-5 text-[10px] opacity-65 hover:opacity-100";
+                const sepHtml =
+                  isLatest && formDetails.length > 1
+                    ? '<span class="text-[10px] font-mono text-cyan-300/75 px-0.5 select-none" aria-hidden="true">›</span>'
+                    : "";
+                const latestAttrs = isLatest
+                  ? ' data-form-latest="true" aria-label="Last match: ' + L.escapeHtml(item.tooltip || f) + '"'
+                  : "";
+                return (
+                  sepHtml +
+                  '<span title="' +
+                  L.escapeHtml(item.tooltip || f) +
+                  '"' +
+                  latestAttrs +
+                  ' class="inline-flex items-center justify-center rounded font-mono font-bold transition-opacity border ' +
+                  sizeCls +
+                  " " +
+                  fCls +
+                  '">' +
+                  L.escapeHtml(f) +
+                  "</span>"
+                );
+              })
+              .join("")
+          : '<span class="text-[11px] text-slate-500">—</span>';
 
         return (
           '<tr class="standings-row hover:bg-cyan-400/5 transition-colors ' +
@@ -153,7 +182,7 @@
           '<td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-slate-200">' + row.ga + "</td>" +
           '<td class="py-2.5 px-1.5 text-center font-mono tabular-nums ' + gdCls + '">' + gdText + "</td>" +
           '<td class="py-2.5 px-2 text-center font-mono font-bold tabular-nums text-secondary text-sm sm:text-base">' + row.points + "</td>" +
-          '<td class="py-2.5 px-2 hidden sm:table-cell text-right"><div class="inline-flex items-center gap-1 justify-end">' + formHtml + "</div></td>" +
+          '<td class="py-2.5 px-2 text-right"><div class="inline-flex items-center gap-1 justify-end">' + formHtml + "</div></td>" +
           "</tr>"
         );
       })

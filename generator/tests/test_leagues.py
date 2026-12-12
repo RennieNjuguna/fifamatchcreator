@@ -660,3 +660,43 @@ class LeagueManagementTests(TestCase):
         self.assertIn("API Cup 2027", full_text)
         self.assertIn("STANDINGS", full_text)
         self.assertIn("FIXTURES & RESULTS", full_text)
+
+    def test_standings_form_direction_chronological_order_and_latest_indicator(self):
+        teams = self.epl_clubs[:4]
+        league = self._make_confirmed_league(
+            name="Form Direction League", teams=teams, fmt=League.FORMAT_SINGLE
+        )
+        fixtures = list(generate_league_fixtures(league.id))
+        target = teams[0]
+        target_fxs = sorted(
+            [f for f in fixtures if f.home_team_id == target.id or f.away_team_id == target.id],
+            key=lambda f: f.round_number,
+        )
+        self.assertEqual(len(target_fxs), 3)
+
+        # Enter Round 3 result FIRST (loss), Round 1 SECOND (win), Round 2 THIRD (draw).
+        # Chronological form must still be ['W', 'D', 'L'] with Round 3 marked as latest!
+        desired_scores = {
+            target_fxs[0].id: (2, 0),  # R1: W
+            target_fxs[1].id: (1, 1),  # R2: D
+            target_fxs[2].id: (0, 3),  # R3: L (Latest)
+        }
+        for fx in (target_fxs[2], target_fxs[0], target_fxs[1]):
+            t_score, o_score = desired_scores[fx.id]
+            if fx.home_team_id == target.id:
+                record_fixture_result(league.id, fx.id, t_score, o_score)
+            else:
+                record_fixture_result(league.id, fx.id, o_score, t_score)
+
+        standings = calculate_league_standings(league)
+        row = next(r for r in standings if r["team_id"] == target.id)
+        self.assertEqual(row["form"], ["W", "D", "L"])
+        self.assertEqual(len(row["form_details"]), 3)
+        self.assertEqual([d["round_number"] for d in row["form_details"]], [1, 2, 3])
+        self.assertEqual([d["is_latest"] for d in row["form_details"]], [False, False, True])
+        self.assertTrue(row["form_details"][-1]["tooltip"].startswith("Latest · R3"))
+
+        client = Client()
+        share_resp = client.get(reverse("league_share", kwargs={"share_token": str(league.share_token)}))
+        self.assertContains(share_resp, 'data-form-latest="true"')
+        self.assertContains(share_resp, "Oldest → Latest")

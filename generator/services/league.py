@@ -943,15 +943,19 @@ def calculate_league_standings(
             "points": 0,
             "away_goals": 0,
             "form": [],
+            "form_details": [],
         }
 
-    completed_fixtures = [
-        f
-        for f in fixtures
-        if f.status == Fixture.STATUS_COMPLETED
-        and f.home_score is not None
-        and f.away_score is not None
-    ]
+    completed_fixtures = sorted(
+        [
+            f
+            for f in fixtures
+            if f.status == Fixture.STATUS_COMPLETED
+            and f.home_score is not None
+            and f.away_score is not None
+        ],
+        key=lambda f: (f.round_number, f.sort_order, f.id),
+    )
 
     for fx in completed_fixtures:
         home_row = table.get(fx.home_team_id)
@@ -971,31 +975,62 @@ def calculate_league_standings(
         away_row["away_goals"] += aws
 
         if hs > aws:
+            home_outcome, away_outcome = "W", "L"
             home_row["won"] += 1
             home_row["points"] += league.win_points
-            home_row["form"].append("W")
             away_row["lost"] += 1
             away_row["points"] += league.loss_points
-            away_row["form"].append("L")
         elif aws > hs:
+            home_outcome, away_outcome = "L", "W"
             away_row["won"] += 1
             away_row["points"] += league.win_points
-            away_row["form"].append("W")
             home_row["lost"] += 1
             home_row["points"] += league.loss_points
-            home_row["form"].append("L")
         else:
+            home_outcome, away_outcome = "D", "D"
             home_row["drawn"] += 1
             away_row["drawn"] += 1
             home_row["points"] += league.draw_points
             away_row["points"] += league.draw_points
-            home_row["form"].append("D")
-            away_row["form"].append("D")
+
+        home_row["form"].append(home_outcome)
+        away_row["form"].append(away_outcome)
+        home_row["form_details"].append(
+            {
+                "outcome": home_outcome,
+                "round_number": fx.round_number,
+                "opponent": fx.away_team.name,
+                "team_score": hs,
+                "opponent_score": aws,
+                "venue": "H",
+                "tooltip": f"R{fx.round_number} vs {fx.away_team.name} (H) {hs}-{aws}",
+                "is_latest": False,
+            }
+        )
+        away_row["form_details"].append(
+            {
+                "outcome": away_outcome,
+                "round_number": fx.round_number,
+                "opponent": fx.home_team.name,
+                "team_score": aws,
+                "opponent_score": hs,
+                "venue": "A",
+                "tooltip": f"R{fx.round_number} @ {fx.home_team.name} (A) {aws}-{hs}",
+                "is_latest": False,
+            }
+        )
 
     rows = list(table.values())
     for row in rows:
         row["gd"] = row["gf"] - row["ga"]
         row["form"] = row["form"][-5:]
+        recent_details = row["form_details"][-5:]
+        for idx, item in enumerate(recent_details):
+            is_latest = idx == len(recent_details) - 1
+            item["is_latest"] = is_latest
+            if is_latest:
+                item["tooltip"] = f"Latest · {item['tooltip']}"
+        row["form_details"] = recent_details
 
     # Group by (points, gd, gf) descending to apply configurable 4th tie-breaker cleanly
     buckets: Dict[Tuple[int, int, int], List[dict]] = {}
