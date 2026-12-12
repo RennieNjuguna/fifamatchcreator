@@ -24,13 +24,13 @@
 
   @media (min-width: 640px) {
     h1.ea-title {
-      font-size: 34px;
+      font-size: 36px;
     }
   }
 
   @media (min-width: 1024px) {
     h1.ea-title {
-      font-size: 40px;
+      font-size: 46px;
     }
   }
 }

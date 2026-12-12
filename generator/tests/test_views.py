@@ -200,8 +200,8 @@ class ViewsIntegrationTests(TestCase):
         self.assertTrue(pref_on["exclude_played_teams"])
 
         gen_html = client.get("/match-generator")
-        self.assertContains(gen_html, "match_generator.js?v=20261211d")
+        self.assertContains(gen_html, "match_generator.js?v=20261212a")
         self.assertNotContains(gen_html, "exclude-played-teams-toggle")
         hist_html = client.get("/match-history")
-        self.assertContains(hist_html, "match_history.js?v=20261211d")
+        self.assertContains(hist_html, "match_history.js?v=20261212a")
         self.assertNotContains(hist_html, "history-exclude-teams-toggle")

@@ -346,11 +346,11 @@
         escapeHtml(team.logo) +
         '" alt="' +
         escapeHtml(team.name) +
-        '" class="w-12 h-12 sm:w-20 sm:h-20 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" onerror="this.classList.add(\'hidden\'); this.nextElementSibling.classList.remove(\'hidden\');">' +
-        '<div class="hidden w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
+        '" class="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]" onerror="this.classList.add(\'hidden\'); this.nextElementSibling.classList.remove(\'hidden\');">' +
+        '<div class="hidden w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
         escapeHtml(team.initials) +
         "</div>"
-      : '<div class="w-12 h-12 sm:w-20 sm:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
+      : '<div class="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/30 flex items-center justify-center text-white text-sm sm:text-xl font-bold tracking-tight">' +
         escapeHtml(team.initials) +
         "</div>";
 
@@ -359,13 +359,13 @@
     );
 
     return (
-      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all ' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-2 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 lg:p-6 transition-all ' +
       glowClass +
       '">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-300">' +
       escapeHtml(sideLabel) +
       "</span>" +
-      '<div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full animate-reveal">' +
+      '<div class="flex flex-col items-center gap-2 sm:gap-3.5 w-full animate-reveal">' +
       crestHtml +
       '<div class="flex flex-wrap items-center justify-center gap-1.5">' +
       '<span class="text-[10px] font-semibold uppercase tracking-wide rounded-full px-2 py-0.5 border ' +
@@ -378,17 +378,17 @@
       "</span>" +
       "</div>" +
       '<div class="text-center w-full">' +
-      '<p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">' +
+      '<p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">' +
       escapeHtml(team.name) +
       "</p>" +
-      '<p class="text-xs sm:text-sm text-slate-300 mt-0.5 truncate h-4 sm:h-5">' +
+      '<p class="text-xs sm:text-sm text-slate-300 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">' +
       escapeHtml(team.country) +
       "</p>" +
       '<p class="text-xs sm:text-sm text-slate-400 truncate h-4 sm:h-5">' +
       escapeHtml(team.division) +
       "</p>" +
       "</div>" +
-      '<div class="mt-1"><div class="flex items-center gap-0.5" title="' +
+      '<div class="mt-2"><div class="flex items-center gap-0.5" title="' +
       escapeHtml(team.strength) +
       ' / 5.0 stars" aria-label="' +
       escapeHtml(team.strength) +
@@ -409,18 +409,18 @@
       emptyStars += createStarSvg("empty", "ph-" + sideLabel + "-" + i, "w-4 h-4 sm:w-5 sm:h-5 lg:w-7 lg:h-7", false);
     }
     return (
-      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-1.5 sm:gap-3 rounded-2xl border p-2.5 sm:p-3.5 lg:p-5 transition-all">' +
+      '<div class="hud-card flex-1 min-w-0 flex flex-col items-center gap-2 sm:gap-3.5 rounded-2xl border p-3 sm:p-4 lg:p-6 transition-all">' +
       '<span class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-slate-400">' +
       escapeHtml(sideLabel) +
       "</span>" +
-      '<div class="flex flex-col items-center gap-1.5 sm:gap-3 w-full">' +
-      '<div class="w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
+      '<div class="flex flex-col items-center gap-2 sm:gap-3.5 w-full">' +
+      '<div class="w-14 h-14 sm:w-16 sm:h-16 lg:w-24 lg:h-24 rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 shadow-[0_0_24px_rgba(34,211,238,0.12)] flex items-center justify-center text-cyan-200 text-xl sm:text-3xl font-bold">?</div>' +
       '<div class="text-center w-full">' +
-      '<p class="text-xs sm:text-base font-bold text-white line-clamp-2 h-8 sm:h-12">---</p>' +
-      '<p class="text-xs sm:text-sm text-slate-400 mt-0.5 truncate h-4 sm:h-5">—</p>' +
+      '<p class="text-xs sm:text-lg font-bold text-white line-clamp-2 h-8 sm:h-14">---</p>' +
+      '<p class="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1 truncate h-4 sm:h-5">—</p>' +
       '<p class="text-xs sm:text-sm text-slate-500 truncate h-4 sm:h-5">—</p>' +
       "</div>" +
-      '<div class="mt-1"><div class="flex items-center gap-0.5" aria-hidden="true">' +
+      '<div class="mt-2"><div class="flex items-center gap-0.5" aria-hidden="true">' +
       emptyStars +
       "</div></div>" +
       "</div>" +
@@ -431,7 +431,7 @@
   function renderVsBadge() {
     return (
       '<div class="flex items-center justify-center px-0.5 sm:px-1">' +
-      '<div class="w-7 h-7 sm:w-8 sm:h-8 lg:w-10 lg:h-10 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-xs lg:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
+      '<div class="w-8 h-8 sm:w-9 sm:h-9 lg:w-11 lg:h-11 rounded-full border border-cyan-400/25 bg-slate-950/90 backdrop-blur-md shadow-[0_0_18px_rgba(34,211,238,0.16)] flex items-center justify-center text-[10px] sm:text-xs lg:text-sm font-mono font-bold uppercase tracking-wider text-cyan-200">vs</div>' +
       "</div>"
     );
   }

@@ -155,8 +155,8 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
 
             responsive_viewports = [
                 (1440, 900, None, True),
-                (1280, 620, "laptop_fc27_generator.png", True),
-                (1024, 580, None, True),
+                (1280, 720, "laptop_fc27_generator.png", True),
+                (1024, 700, None, True),
                 (768, 1024, "tablet_fc27_generator.png", True),
                 (390, 844, "mobile_fc27_generator.png", False),
                 (360, 640, None, False),
