@@ -3,8 +3,12 @@ from django.contrib import admin
 from .models import (
     ExcludedPairing,
     ExcludedTeam,
+    Fixture,
     GeneratedMatch,
     GenerationBatch,
+    League,
+    LeagueParticipant,
+    LeagueRound,
     Team,
     UserPreferences,
     WeeklyFeaturedMatch,
@@ -82,3 +86,48 @@ class ExcludedTeamAdmin(admin.ModelAdmin):
 @admin.register(WeeklyFeaturedMatch)
 class WeeklyFeaturedMatchAdmin(admin.ModelAdmin):
     list_display = ("week_key", "home_team", "away_team", "created_at")
+
+
+@admin.register(League)
+class LeagueAdmin(admin.ModelAdmin):
+    list_display = (
+        "name",
+        "format",
+        "number_of_teams",
+        "gender",
+        "team_type",
+        "status",
+        "teams_confirmed",
+        "fixtures_generated",
+        "created_at",
+    )
+    list_filter = ("format", "gender", "team_type", "status", "teams_confirmed", "fixtures_generated")
+    search_fields = ("name",)
+
+
+@admin.register(LeagueParticipant)
+class LeagueParticipantAdmin(admin.ModelAdmin):
+    list_display = ("league", "team", "is_locked", "seed_order", "created_at")
+    list_filter = ("is_locked",)
+    search_fields = ("league__name", "team__name")
+
+
+@admin.register(LeagueRound)
+class LeagueRoundAdmin(admin.ModelAdmin):
+    list_display = ("league", "round_number", "leg", "bye_team")
+
+
+@admin.register(Fixture)
+class FixtureAdmin(admin.ModelAdmin):
+    list_display = (
+        "league",
+        "round_number",
+        "home_team",
+        "away_team",
+        "home_score",
+        "away_score",
+        "status",
+        "match_date",
+    )
+    list_filter = ("status", "leg")
+    search_fields = ("league__name", "home_team__name", "away_team__name")

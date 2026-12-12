@@ -1,5 +1,6 @@
 import uuid
 from decimal import Decimal
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import F, Q
@@ -422,3 +423,357 @@ class WeeklyFeaturedMatch(models.Model):
 
     def __str__(self):
         return f"[{self.week_key}] {self.home_team.name} vs {self.away_team.name}"
+
+
+class League(models.Model):
+    FORMAT_SINGLE = "single_round_robin"
+    FORMAT_DOUBLE = "double_round_robin"
+    FORMAT_CHOICES = [
+        (FORMAT_SINGLE, "Single Round Robin"),
+        (FORMAT_DOUBLE, "Double Round Robin"),
+    ]
+
+    STATUS_DRAFT = "draft"
+    STATUS_CONFIRMED = "confirmed"
+    STATUS_ACTIVE = "active"
+    STATUS_COMPLETED = "completed"
+    STATUS_ARCHIVED = "archived"
+    STATUS_CHOICES = [
+        (STATUS_DRAFT, "Draft"),
+        (STATUS_CONFIRMED, "Teams Confirmed"),
+        (STATUS_ACTIVE, "Active"),
+        (STATUS_COMPLETED, "Completed"),
+        (STATUS_ARCHIVED, "Archived"),
+    ]
+
+    TIE_BREAKER_H2H = "head_to_head"
+    TIE_BREAKER_WINS = "wins"
+    TIE_BREAKER_AWAY_GOALS = "away_goals"
+    TIE_BREAKER_GOALS_AGAINST = "goals_against"
+    TIE_BREAKER_NAME = "name"
+    TIE_BREAKER_CHOICES = [
+        (TIE_BREAKER_H2H, "Head-to-Head"),
+        (TIE_BREAKER_WINS, "Most Wins"),
+        (TIE_BREAKER_AWAY_GOALS, "Most Away Goals"),
+        (TIE_BREAKER_GOALS_AGAINST, "Fewest Goals Conceded"),
+        (TIE_BREAKER_NAME, "Alphabetical"),
+    ]
+
+    owner = models.ForeignKey(
+        UserPreferences,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="leagues",
+    )
+    owner_user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="owned_leagues",
+    )
+    name = models.CharField(max_length=120)
+    share_token = models.UUIDField(default=uuid.uuid4, unique=True, db_index=True, editable=False)
+    is_public = models.BooleanField(default=True)
+
+    format = models.CharField(
+        max_length=25, choices=FORMAT_CHOICES, default=FORMAT_SINGLE
+    )
+    number_of_teams = models.PositiveSmallIntegerField(default=6)
+    gender = models.CharField(
+        max_length=10,
+        choices=UserPreferences.GENDER_FILTER_CHOICES,
+        default=UserPreferences.GENDER_FILTER_MEN,
+    )
+    team_type = models.CharField(
+        max_length=10, choices=Team.CATEGORY_CHOICES, default=Team.CATEGORY_CLUB
+    )
+    min_strength = models.DecimalField(
+        max_digits=2, decimal_places=1, default=Decimal("0.5")
+    )
+    max_strength = models.DecimalField(
+        max_digits=2, decimal_places=1, default=Decimal("5.0")
+    )
+    country_filter = models.CharField(max_length=80, blank=True, default="")
+    division_filter = models.CharField(max_length=80, blank=True, default="")
+
+    win_points = models.PositiveSmallIntegerField(default=3)
+    draw_points = models.PositiveSmallIntegerField(default=1)
+    loss_points = models.PositiveSmallIntegerField(default=0)
+    tie_breaker = models.CharField(
+        max_length=25, choices=TIE_BREAKER_CHOICES, default=TIE_BREAKER_H2H
+    )
+
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_DRAFT, db_index=True
+    )
+    teams_confirmed = models.BooleanField(default=False)
+    fixtures_generated = models.BooleanField(default=False)
+    archived_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.CheckConstraint(
+                check=Q(number_of_teams__gte=2) & Q(number_of_teams__lte=40),
+                name="league_valid_team_count",
+            ),
+            models.CheckConstraint(
+                check=Q(min_strength__lte=F("max_strength")),
+                name="league_min_lte_max_strength",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        self.name = (self.name or "").strip()
+        if not self.name:
+            raise ValidationError({"name": "League name is required."})
+        if self.number_of_teams < 2 or self.number_of_teams > 40:
+            raise ValidationError(
+                {"number_of_teams": "Number of teams must be between 2 and 40."}
+            )
+        if self.team_type not in {Team.CATEGORY_CLUB, Team.CATEGORY_COUNTRY}:
+            raise ValidationError({"team_type": "Team type must be Club or Country."})
+        if self.gender not in {
+            UserPreferences.GENDER_FILTER_MEN,
+            UserPreferences.GENDER_FILTER_WOMEN,
+            UserPreferences.GENDER_FILTER_MIXED,
+        }:
+            raise ValidationError({"gender": "Invalid gender filter."})
+        for field_name in ("min_strength", "max_strength"):
+            val = getattr(self, field_name)
+            if val is None or val < Decimal("0.5") or val > Decimal("5.0"):
+                raise ValidationError(
+                    {field_name: "Star rating must be between 0.5 and 5.0."}
+                )
+            if (val * 2) % 1 != 0:
+                raise ValidationError(
+                    {field_name: "Star rating must be in 0.5 increments."}
+                )
+        if self.min_strength > self.max_strength:
+            raise ValidationError(
+                {"min_strength": "Minimum star rating cannot exceed maximum star rating."}
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def is_locked_for_team_changes(self) -> bool:
+        return bool(
+            self.fixtures_generated
+            or self.status
+            in {self.STATUS_ACTIVE, self.STATUS_COMPLETED, self.STATUS_ARCHIVED}
+        )
+
+    @property
+    def format_label(self) -> str:
+        return self.get_format_display()
+
+    @property
+    def gender_label(self) -> str:
+        return self.get_gender_display()
+
+    @property
+    def team_type_label(self) -> str:
+        return self.get_team_type_display()
+
+    @property
+    def status_label(self) -> str:
+        return self.get_status_display()
+
+    @property
+    def tie_breaker_label(self) -> str:
+        return self.get_tie_breaker_display()
+
+    def __str__(self):
+        return f"{self.name} ({self.format_label} · {self.number_of_teams} teams)"
+
+
+class LeagueParticipant(models.Model):
+    league = models.ForeignKey(
+        League, on_delete=models.CASCADE, related_name="participants"
+    )
+    team = models.ForeignKey(
+        Team, on_delete=models.PROTECT, related_name="league_participations"
+    )
+    is_locked = models.BooleanField(default=False)
+    seed_order = models.PositiveSmallIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["seed_order", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["league", "team"],
+                name="unique_team_per_league",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if not self.league_id or not self.team_id:
+            return
+        if self.team.category != self.league.team_type:
+            raise ValidationError(
+                f"{self.team.name} is a {self.team.category_label} team and cannot join a "
+                f"{self.league.team_type_label} league."
+            )
+        if (
+            self.league.gender in {Team.GENDER_MEN, Team.GENDER_WOMEN}
+            and self.team.gender != self.league.gender
+        ):
+            raise ValidationError(
+                f"{self.team.name} ({self.team.gender_label}) does not match league gender filter "
+                f"({self.league.gender_label})."
+            )
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.league.name}: {self.team.name}"
+
+
+class LeagueRound(models.Model):
+    league = models.ForeignKey(
+        League, on_delete=models.CASCADE, related_name="rounds"
+    )
+    round_number = models.PositiveSmallIntegerField()
+    leg = models.PositiveSmallIntegerField(default=1)
+    bye_team = models.ForeignKey(
+        Team, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
+
+    class Meta:
+        ordering = ["round_number"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["league", "round_number"],
+                name="unique_round_per_league",
+            ),
+        ]
+
+    def __str__(self):
+        bye_str = f" (Bye: {self.bye_team.name})" if self.bye_team_id else ""
+        return f"{self.league.name} — Round {self.round_number}{bye_str}"
+
+
+class Fixture(models.Model):
+    STATUS_SCHEDULED = "scheduled"
+    STATUS_COMPLETED = "completed"
+    STATUS_POSTPONED = "postponed"
+    STATUS_CANCELLED = "cancelled"
+    STATUS_CHOICES = [
+        (STATUS_SCHEDULED, "Scheduled"),
+        (STATUS_COMPLETED, "Completed"),
+        (STATUS_POSTPONED, "Postponed"),
+        (STATUS_CANCELLED, "Cancelled"),
+    ]
+
+    league = models.ForeignKey(
+        League, on_delete=models.CASCADE, related_name="fixtures"
+    )
+    round_number = models.PositiveSmallIntegerField(db_index=True)
+    leg = models.PositiveSmallIntegerField(default=1)
+    sort_order = models.PositiveSmallIntegerField(default=0)
+    home_team = models.ForeignKey(
+        Team, on_delete=models.PROTECT, related_name="league_home_fixtures"
+    )
+    away_team = models.ForeignKey(
+        Team, on_delete=models.PROTECT, related_name="league_away_fixtures"
+    )
+    home_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    away_score = models.PositiveSmallIntegerField(null=True, blank=True)
+    status = models.CharField(
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_SCHEDULED, db_index=True
+    )
+    match_date = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["round_number", "sort_order", "id"]
+        constraints = [
+            models.CheckConstraint(
+                check=~Q(home_team=F("away_team")),
+                name="fixture_distinct_home_away_teams",
+            ),
+            models.CheckConstraint(
+                check=Q(home_score__isnull=True) | Q(home_score__gte=0),
+                name="fixture_nonneg_home_score",
+            ),
+            models.CheckConstraint(
+                check=Q(away_score__isnull=True) | Q(away_score__gte=0),
+                name="fixture_nonneg_away_score",
+            ),
+            models.UniqueConstraint(
+                fields=["league", "leg", "home_team", "away_team"],
+                name="unique_fixture_per_league_leg",
+            ),
+        ]
+
+    def clean(self):
+        super().clean()
+        if self.home_team_id and self.away_team_id:
+            if self.home_team_id == self.away_team_id:
+                raise ValidationError("Home team and away team must be distinct.")
+            if self.home_team.category != self.away_team.category:
+                raise ValidationError("Club vs Country fixtures are not allowed.")
+            if self.league_id and self.home_team.category != self.league.team_type:
+                raise ValidationError("Fixture teams must match the league team type.")
+        if self.status == self.STATUS_COMPLETED:
+            if self.home_score is None or self.away_score is None:
+                raise ValidationError("Completed fixtures must include both home and away scores.")
+        else:
+            if self.home_score is not None or self.away_score is not None:
+                raise ValidationError("Only completed fixtures may store scores.")
+
+    def save(self, *args, **kwargs):
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    @property
+    def outcome(self):
+        if self.status != self.STATUS_COMPLETED or self.home_score is None or self.away_score is None:
+            return None
+        if self.home_score > self.away_score:
+            return "home_win"
+        if self.away_score > self.home_score:
+            return "away_win"
+        return "draw"
+
+    @property
+    def total_goals(self):
+        if self.status != self.STATUS_COMPLETED or self.home_score is None or self.away_score is None:
+            return None
+        return self.home_score + self.away_score
+
+    def to_dict(self) -> dict:
+        return {
+            "id": self.id,
+            "league_id": self.league_id,
+            "round_number": self.round_number,
+            "leg": self.leg,
+            "sort_order": self.sort_order,
+            "home_team": self.home_team.to_dict(),
+            "away_team": self.away_team.to_dict(),
+            "home_score": self.home_score,
+            "away_score": self.away_score,
+            "status": self.status,
+            "status_label": self.get_status_display(),
+            "outcome": self.outcome,
+            "match_date": self.match_date.isoformat() if self.match_date else None,
+            "match_date_input": self.match_date.strftime("%Y-%m-%dT%H:%M") if self.match_date else "",
+            "match_date_display": self.match_date.strftime("%b %d, %Y %H:%M") if self.match_date else "",
+        }
+
+    def __str__(self):
+        score = f"{self.home_score}-{self.away_score}" if self.status == self.STATUS_COMPLETED else self.get_status_display()
+        return f"R{self.round_number}: {self.home_team.name} vs {self.away_team.name} ({score})"

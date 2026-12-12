@@ -4,6 +4,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from typing import Dict, List, Optional, Set, Tuple
 
 from django.db import transaction
+from django.db.models import Q
 
 from generator.models import (
     ExcludedPairing,
@@ -205,21 +206,36 @@ def get_filter_options(
     }
 
 
-def _build_filtered_teams(params: GenerationParams, extra_filter=None) -> List[Team]:
-    """Fetch active teams with strictly enforced inclusive Decimal star-rating boundaries."""
+def filter_eligible_teams(
+    gender: str = UserPreferences.GENDER_FILTER_MEN,
+    team_type: str = UserPreferences.TEAM_TYPE_ALL,
+    min_strength: Decimal = Decimal("0.5"),
+    max_strength: Decimal = Decimal("5.0"),
+    country: str = "",
+    division: str = "",
+    search_query: str = "",
+    extra_filter: Optional[dict] = None,
+) -> List[Team]:
+    """Fetch active teams matching all filters with strict inclusive Decimal star-rating bounds."""
     qs = Team.objects.filter(
         is_active=True,
-        strength__gte=params.min_strength,
-        strength__lte=params.max_strength,
+        strength__gte=min_strength,
+        strength__lte=max_strength,
     )
-    if params.gender in {Team.GENDER_MEN, Team.GENDER_WOMEN}:
-        qs = qs.filter(gender=params.gender)
-    if params.team_type in {Team.CATEGORY_CLUB, Team.CATEGORY_COUNTRY}:
-        qs = qs.filter(category=params.team_type)
-    if params.country:
-        qs = qs.filter(country=params.country)
-    if params.division:
-        qs = qs.filter(division=params.division)
+    if gender in {Team.GENDER_MEN, Team.GENDER_WOMEN}:
+        qs = qs.filter(gender=gender)
+    if team_type in {Team.CATEGORY_CLUB, Team.CATEGORY_COUNTRY}:
+        qs = qs.filter(category=team_type)
+    if country:
+        qs = qs.filter(country=country)
+    if division:
+        qs = qs.filter(division=division)
+    if search_query:
+        q = search_query.strip()
+        if q:
+            qs = qs.filter(
+                Q(name__icontains=q) | Q(country__icontains=q) | Q(division__icontains=q)
+            )
     if extra_filter:
         qs = qs.filter(**extra_filter)
 
@@ -227,8 +243,21 @@ def _build_filtered_teams(params: GenerationParams, extra_filter=None) -> List[T
     return [
         t
         for t in qs
-        if params.min_strength <= Decimal(str(t.strength)) <= params.max_strength
+        if min_strength <= Decimal(str(t.strength)) <= max_strength
     ]
+
+
+def _build_filtered_teams(params: GenerationParams, extra_filter=None) -> List[Team]:
+    """Fetch active teams with strictly enforced inclusive Decimal star-rating boundaries."""
+    return filter_eligible_teams(
+        gender=params.gender,
+        team_type=params.team_type,
+        min_strength=params.min_strength,
+        max_strength=params.max_strength,
+        country=params.country,
+        division=params.division,
+        extra_filter=extra_filter,
+    )
 
 
 def _sample_disjoint_category_pairs(

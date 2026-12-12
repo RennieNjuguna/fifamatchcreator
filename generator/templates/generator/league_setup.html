@@ -1,0 +1,280 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}Select Teams — {{ league.name }} | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/78 bg-futuristic-grid"></div>
+
+<section class="relative flex-1"
+         id="league-setup-root"
+         data-league-id="{{ league.id }}"
+         data-target-count="{{ league.number_of_teams }}"
+         data-teams-confirmed="{% if league.teams_confirmed %}true{% else %}false{% endif %}"
+         data-league-gender="{{ league.gender }}"
+         data-league-team-type="{{ league.team_type }}"
+         data-league-min-strength="{{ league.min_strength|stringformat:'.1f' }}"
+         data-league-max-strength="{{ league.max_strength|stringformat:'.1f' }}"
+         data-league-country="{{ league.country_filter }}"
+         data-league-division="{{ league.division_filter }}">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    {% include "generator/partials/league_subnav.html" %}
+
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div>
+        <span class="inline-block text-[11px] font-mono uppercase tracking-[0.2em] text-cyan-300/90 mb-1">Stage 2 of 2 · Participating Teams</span>
+        <h1 id="setup-league-title" class="ea-title">{{ league.name }}</h1>
+        <div id="setup-config-badges" class="flex flex-wrap items-center gap-1.5 mt-2 text-xs">
+          <span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-slate-200">{{ league.format_label }}</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-slate-200">{{ league.gender_label }}</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-slate-200">{{ league.team_type_label }}</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-cyan-400/25 bg-cyan-500/10 font-mono text-cyan-200">{{ league.min_strength|stringformat:'.1f' }}–{{ league.max_strength|stringformat:'.1f' }}★</span>
+          {% if league.country_filter %}
+          <span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-slate-300">{{ league.country_filter }}</span>
+          {% endif %}
+          {% if league.division_filter %}
+          <span class="px-2.5 py-0.5 rounded-full border border-white/15 bg-white/5 text-slate-300">{{ league.division_filter }}</span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs font-mono">
+        <span class="px-3 py-1 rounded-full border border-emerald-400/40 bg-emerald-500/10 text-emerald-200">1. Configured</span>
+        <span class="text-slate-500">→</span>
+        <span id="step-badge-teams" class="px-3 py-1 rounded-full {% if not league.teams_confirmed %}pill-active-gold font-semibold{% else %}border border-emerald-400/40 bg-emerald-500/10 text-emerald-200{% endif %}">
+          2. Select Teams
+        </span>
+        <span class="text-slate-500">→</span>
+        <span id="step-badge-fixtures" class="px-3 py-1 rounded-full {% if league.teams_confirmed %}pill-active-gold font-semibold{% else %}border border-white/10 bg-slate-950/70 text-slate-400{% endif %}">
+          3. Generate Fixtures
+        </span>
+      </div>
+    </div>
+
+    <div id="setup-feedback" class="hidden mb-5 text-xs sm:text-sm rounded-xl px-4 py-2.5 border text-center" role="status"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-[430px_1fr] gap-6 items-start">
+      <!-- Left Column: Selection Methods (Random & Manual) -->
+      <div class="space-y-5">
+        <div class="hud-panel rounded-2xl p-5 space-y-4">
+          <div class="grid grid-cols-2 rounded-full border border-white/10 bg-slate-950/90 p-1 gap-1 shadow-inner" role="tablist" aria-label="Team Selection Method">
+            <button type="button" role="tab" id="tab-random-btn" data-selection-tab="random" aria-selected="true"
+                    class="selection-tab-btn py-2 px-3 rounded-full text-xs font-semibold uppercase tracking-wide pill-active-gold cursor-pointer transition-all">
+              Random Selection
+            </button>
+            <button type="button" role="tab" id="tab-manual-btn" data-selection-tab="manual" aria-selected="false"
+                    class="selection-tab-btn py-2 px-3 rounded-full text-xs font-semibold uppercase tracking-wide text-slate-300 hover:text-white cursor-pointer transition-all">
+              Manual Selection
+            </button>
+          </div>
+
+          <!-- Random Selection Panel -->
+          <div id="panel-random-selection" class="space-y-4">
+            <div class="rounded-xl border border-cyan-400/15 bg-slate-950/65 p-3.5 text-xs text-slate-300 space-y-1.5">
+              <p class="font-semibold text-white">Filter-Driven Random Draw</p>
+              <p>
+                Draws <strong class="text-cyan-200">{{ league.number_of_teams }} unique {{ league.team_type_label }} teams</strong> matching your configured filters ({{ eligible_count }} eligible in database).
+              </p>
+              <p class="text-slate-400">
+                Lock individual teams you want to keep before randomizing again, or replace single unlocked teams on their card.
+              </p>
+            </div>
+
+            <button type="button" id="randomize-teams-btn"
+                    class="btn-futuristic-gold w-full py-3 rounded-full font-bold text-sm tracking-wide cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+              Randomize Teams
+            </button>
+
+            <p id="random-selection-note" class="text-[11px] font-mono text-slate-400 text-center">
+              Random selection never produces duplicate teams.
+            </p>
+          </div>
+
+          <!-- Manual Selection Panel -->
+          <div id="panel-manual-selection" class="hidden space-y-3.5">
+            <div>
+              <label for="manual-team-search" class="block text-xs font-medium text-slate-200 mb-1">Search Teams</label>
+              <input id="manual-team-search"
+                     type="search"
+                     placeholder="Search by team, country, or division…"
+                     class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white placeholder-slate-400 px-3.5 py-2 text-sm hover:border-cyan-400/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400">
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <label class="flex items-center gap-2 text-slate-300 cursor-pointer">
+                <input id="manual-all-eligible-toggle" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-secondary focus:ring-cyan-400">
+                <span>Browse all {{ league.gender_label }} {{ league.team_type_label }} teams</span>
+              </label>
+              <span id="manual-results-count" class="font-mono text-[11px] text-cyan-300"></span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <select id="manual-country-filter"
+                      aria-label="Filter manual search by country"
+                      class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white px-2.5 py-1.5 text-xs">
+                <option value="" class="bg-slate-950">Filter: League default</option>
+                {% for country in filter_options.countries %}
+                <option value="{{ country }}" class="bg-slate-950" {% if country == league.country_filter %}selected{% endif %}>{{ country }}</option>
+                {% endfor %}
+              </select>
+              <select id="manual-division-filter"
+                      aria-label="Filter manual search by division"
+                      {% if filter_options.division_disabled %}disabled{% endif %}
+                      class="w-full rounded-xl border border-slate-700/90 bg-slate-900/90 text-white px-2.5 py-1.5 text-xs disabled:opacity-45">
+                <option value="" class="bg-slate-950">All divisions</option>
+                {% for div in filter_options.divisions %}
+                <option value="{{ div }}" class="bg-slate-950" {% if div == league.division_filter %}selected{% endif %}>{{ div }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div id="manual-search-results" class="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              <!-- Populated dynamically via /api/leagues/<id>/eligible-teams/ -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit League Config while Draft -->
+        <details id="edit-config-drawer" class="hud-panel rounded-2xl p-4">
+          <summary class="text-xs font-mono font-semibold uppercase tracking-wider text-cyan-300 cursor-pointer select-none">
+            Adjust League Configuration (Draft Only)
+          </summary>
+          <form id="edit-config-form" class="pt-4 space-y-3" novalidate>
+            <div>
+              <label for="edit-league-name" class="block text-[11px] text-slate-300 mb-1">League Name</label>
+              <input id="edit-league-name" type="text" value="{{ league.name }}" maxlength="120"
+                     class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-3 py-1.5 text-xs">
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="edit-team-count" class="block text-[11px] text-slate-300 mb-1">Teams (2–40)</label>
+                <input id="edit-team-count" type="number" min="2" max="40" value="{{ league.number_of_teams }}"
+                       class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white font-mono px-3 py-1.5 text-xs">
+              </div>
+              <div>
+                <label for="edit-format" class="block text-[11px] text-slate-300 mb-1">Format</label>
+                <select id="edit-format" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-1.5 text-xs">
+                  <option value="single_round_robin" {% if league.format == 'single_round_robin' %}selected{% endif %}>Single Round Robin</option>
+                  <option value="double_round_robin" {% if league.format == 'double_round_robin' %}selected{% endif %}>Double Round Robin</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="edit-gender" class="block text-[11px] text-slate-300 mb-1">Gender</label>
+                <select id="edit-gender" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-1.5 text-xs">
+                  <option value="men" {% if league.gender == 'men' %}selected{% endif %}>Men</option>
+                  <option value="women" {% if league.gender == 'women' %}selected{% endif %}>Women</option>
+                  <option value="mixed" {% if league.gender == 'mixed' %}selected{% endif %}>Mixed</option>
+                </select>
+              </div>
+              <div>
+                <label for="edit-team-type" class="block text-[11px] text-slate-300 mb-1">Team Type</label>
+                <select id="edit-team-type" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-1.5 text-xs">
+                  <option value="club" {% if league.team_type == 'club' %}selected{% endif %}>Club</option>
+                  <option value="country" {% if league.team_type == 'country' %}selected{% endif %}>Country</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="edit-min-strength" class="block text-[11px] text-slate-300 mb-1">Min Stars</label>
+                <select id="edit-min-strength" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white font-mono px-2.5 py-1.5 text-xs"></select>
+              </div>
+              <div>
+                <label for="edit-max-strength" class="block text-[11px] text-slate-300 mb-1">Max Stars</label>
+                <select id="edit-max-strength" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white font-mono px-2.5 py-1.5 text-xs"></select>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="edit-country" class="block text-[11px] text-slate-300 mb-1">Country</label>
+                <select id="edit-country" class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-1.5 text-xs">
+                  <option value="">All countries</option>
+                  {% for country in filter_options.countries %}
+                  <option value="{{ country }}" {% if country == league.country_filter %}selected{% endif %}>{{ country }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div>
+                <label for="edit-division" class="block text-[11px] text-slate-300 mb-1">Division</label>
+                <select id="edit-division" {% if filter_options.division_disabled %}disabled{% endif %}
+                        class="w-full rounded-xl border border-slate-700 bg-slate-900 text-white px-2.5 py-1.5 text-xs disabled:opacity-45">
+                  <option value="">All divisions</option>
+                  {% for div in filter_options.divisions %}
+                  <option value="{{ div }}" {% if div == league.division_filter %}selected{% endif %}>{{ div }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <button type="submit" id="save-config-btn"
+                    class="w-full py-2 rounded-full text-xs font-semibold border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25 cursor-pointer">
+              Save Configuration
+            </button>
+          </form>
+        </details>
+      </div>
+
+      <!-- Right Column: Selected Participating Teams Roster & Confirmation -->
+      <div class="space-y-5">
+        <div class="hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+            <div>
+              <h2 class="text-base font-bold text-white">Participating Teams</h2>
+              <p id="roster-subtitle" class="text-xs text-slate-400 mt-0.5">
+                Select {{ league.number_of_teams }} unique teams, then confirm before generating fixtures.
+              </p>
+            </div>
+            <span id="roster-count-pill"
+                  class="px-3.5 py-1 rounded-full text-xs font-mono font-semibold border border-cyan-400/35 bg-cyan-400/10 text-cyan-200">
+              {{ participants|length }} / {{ league.number_of_teams }} Selected
+            </span>
+          </div>
+
+          <div id="selected-teams-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
+            <!-- Rendered by league_setup.js -->
+          </div>
+
+          <!-- Confirmation & Fixture Generation Actions Bar -->
+          <div class="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <div id="confirmation-status-text" class="text-xs text-slate-300">
+              {% if league.teams_confirmed %}
+              <span class="text-emerald-300 font-semibold">Teams confirmed! Ready to generate fixtures.</span>
+              {% else %}
+              Confirm your final {{ league.number_of_teams }} teams to unlock fixture generation.
+              {% endif %}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button type="button"
+                      id="unlock-teams-btn"
+                      class="{% if not league.teams_confirmed %}hidden{% endif %} px-4 py-2.5 rounded-full text-xs font-semibold border border-white/20 bg-slate-900/80 text-slate-200 hover:border-cyan-400/40 hover:text-white cursor-pointer">
+                Unlock &amp; Edit Teams
+              </button>
+              <button type="button"
+                      id="confirm-teams-btn"
+                      class="{% if league.teams_confirmed %}hidden{% endif %} btn-futuristic-gold py-2.5 px-6 rounded-full text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                Confirm Participating Teams
+              </button>
+              <button type="button"
+                      id="generate-fixtures-btn"
+                      class="{% if not league.teams_confirmed %}hidden{% endif %} btn-futuristic-gold py-2.5 px-6 rounded-full text-xs sm:text-sm font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed">
+                Generate Fixtures →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="initial-participants-data" type="application/json">{{ participants_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/league_common.js' %}?v=20261212c"></script>
+<script src="{% static 'js/league_setup.js' %}?v=20261212c"></script>
+{% endblock %}

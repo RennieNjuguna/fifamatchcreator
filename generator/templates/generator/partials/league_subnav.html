@@ -1,0 +1,10 @@
+<div class="flex flex-wrap items-center gap-2 mb-6" aria-label="League section navigation">
+  <a href="{% url 'leagues_list' %}"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide border transition-all {% if active_league_subnav == 'all' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+    All Leagues
+  </a>
+  <a href="{% url 'league_create' %}"
+     class="px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide border transition-all {% if active_league_subnav == 'create' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+    + Create League
+  </a>
+</div>

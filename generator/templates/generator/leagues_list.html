@@ -1,0 +1,174 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}Leagues | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/80 bg-futuristic-grid"></div>
+
+<section class="relative flex-1">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    {% include "generator/partials/league_subnav.html" %}
+
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+      <div>
+        <h1 class="ea-title">League Management</h1>
+        <p class="text-sm text-slate-300 mt-2">
+          Create custom EA Sports FC 27 leagues, generate round-robin fixtures, track live standings, and share public tables.
+        </p>
+      </div>
+      <a href="{% url 'league_create' %}"
+         class="btn-futuristic-gold py-2.5 px-6 rounded-full text-sm font-bold shrink-0">
+        + Create New League
+      </a>
+    </div>
+
+    <!-- Status Filter Tabs -->
+    <div class="flex flex-wrap items-center gap-2 mb-6">
+      <a href="{% url 'leagues_list' %}?status=all"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'all' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        All ({{ status_counts.all }})
+      </a>
+      <a href="{% url 'leagues_list' %}?status=active"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'active' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        Active ({{ status_counts.active }})
+      </a>
+      <a href="{% url 'leagues_list' %}?status=draft"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'draft' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        Draft ({{ status_counts.draft }})
+      </a>
+      <a href="{% url 'leagues_list' %}?status=confirmed"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'confirmed' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        Ready ({{ status_counts.confirmed }})
+      </a>
+      <a href="{% url 'leagues_list' %}?status=completed"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'completed' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        Completed ({{ status_counts.completed }})
+      </a>
+      <a href="{% url 'leagues_list' %}?status=archived"
+         class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all {% if status_filter == 'archived' %}pill-active-gold border-secondary{% else %}border-white/15 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40{% endif %}">
+        Archived ({{ status_counts.archived }})
+      </a>
+    </div>
+
+    <p id="leagues-list-feedback" class="hidden mb-6 text-xs sm:text-sm rounded-xl px-4 py-2.5 border text-center" role="status"></p>
+
+    {% if leagues %}
+    <div id="leagues-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {% for item in leagues %}
+      {% with lg=item.league %}
+      <article class="league-list-card hud-card rounded-2xl border p-5 flex flex-col justify-between gap-4 hover:border-cyan-400/40 transition-colors"
+               data-league-id="{{ lg.id }}">
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold text-white truncate">{{ lg.name }}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">{{ lg.format_label }}</p>
+            </div>
+            <span class="shrink-0 text-[10px] font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full border
+              {% if lg.status == 'active' %}bg-cyan-400/15 border-cyan-400/40 text-cyan-200
+              {% elif lg.status == 'completed' %}bg-emerald-400/15 border-emerald-400/40 text-emerald-200
+              {% elif lg.status == 'confirmed' %}bg-secondary/20 border-secondary/50 text-secondary
+              {% elif lg.status == 'archived' %}bg-slate-800 border-slate-600 text-slate-300
+              {% else %}bg-amber-500/10 border-amber-400/35 text-amber-200{% endif %}">
+              {{ lg.status_label }}
+            </span>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-200">{{ lg.gender_label }}</span>
+            <span class="px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-200">{{ lg.team_type_label }}</span>
+            <span class="px-2 py-0.5 rounded-full border border-cyan-400/20 bg-cyan-500/10 font-mono text-cyan-200">{{ lg.min_strength|stringformat:'.1f' }}–{{ lg.max_strength|stringformat:'.1f' }}★</span>
+            {% if lg.country_filter %}
+            <span class="px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-300">{{ lg.country_filter }}</span>
+            {% endif %}
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-slate-950/70 p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs text-slate-300">
+              <span>Teams: <strong class="text-white font-mono">{{ item.participant_count }}/{{ lg.number_of_teams }}</strong></span>
+              <span>Matches: <strong class="text-white font-mono">{{ item.completed_fixtures }}/{{ item.total_fixtures }}</strong></span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-secondary transition-all"
+                   style="width: {{ item.completion_percentage }}%;"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span>{{ item.completion_percentage }}% complete</span>
+              <span>Created {{ lg.created_at|date:"M j, Y" }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10">
+          {% if lg.fixtures_generated %}
+          <a href="{% url 'league_dashboard' league_id=lg.id %}"
+             class="btn-futuristic-gold py-2 px-4 rounded-full text-xs font-bold">
+            Open Dashboard
+          </a>
+          {% else %}
+          <a href="{% url 'league_setup' league_id=lg.id %}"
+             class="btn-futuristic-gold py-2 px-4 rounded-full text-xs font-bold">
+            Continue Setup →
+          </a>
+          {% endif %}
+
+          {% if item.can_manage %}
+          <div class="flex items-center gap-1.5">
+            {% if lg.fixtures_generated and lg.is_public %}
+            <button type="button"
+                    data-copy-share-url="{{ request.scheme }}://{{ request.get_host }}{% url 'league_share' share_token=lg.share_token %}"
+                    class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-cyan-400/30 text-cyan-200 hover:bg-cyan-400/10 transition-colors cursor-pointer">
+              Share
+            </button>
+            {% endif %}
+            {% if lg.status == 'archived' %}
+            <button type="button"
+                    data-unarchive-league-id="{{ lg.id }}"
+                    class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-white/15 text-slate-300 hover:border-cyan-400/40 hover:text-white transition-colors cursor-pointer">
+              Restore
+            </button>
+            {% else %}
+            <button type="button"
+                    data-archive-league-id="{{ lg.id }}"
+                    class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-white/15 text-slate-300 hover:border-amber-400/40 hover:text-amber-200 transition-colors cursor-pointer">
+              Archive
+            </button>
+            {% endif %}
+            <button type="button"
+                    data-delete-league-id="{{ lg.id }}"
+                    data-league-name="{{ lg.name }}"
+                    class="px-2.5 py-1.5 rounded-full text-[11px] font-medium border border-white/10 text-slate-400 hover:border-rose-400/50 hover:text-rose-300 transition-colors cursor-pointer">
+              Delete
+            </button>
+          </div>
+          {% endif %}
+        </div>
+      </article>
+      {% endwith %}
+      {% endfor %}
+    </div>
+    {% else %}
+    <div id="leagues-empty-state" class="hud-panel rounded-2xl p-10 text-center">
+      <p class="text-base font-semibold text-white mb-2">
+        {% if status_filter == 'all' %}No leagues created yet{% else %}No {{ status_filter }} leagues found{% endif %}
+      </p>
+      <p class="text-sm text-slate-400 mb-6">
+        Set up a Single or Double Round Robin league using clubs or national teams from the EA Sports FC 27 database.
+      </p>
+      <a href="{% url 'league_create' %}"
+         class="btn-futuristic-gold inline-block py-2.5 px-6 rounded-full font-bold">
+        Create Your First League
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/league_common.js' %}?v=20261212c"></script>
+<script src="{% static 'js/leagues_list.js' %}?v=20261212c"></script>
+{% endblock %}

@@ -1,0 +1,439 @@
+{% extends "generator/base.html" %}
+{% load static %}
+
+{% block title %}{{ league.name }} | FIFA Match Creator{% endblock %}
+
+{% block content %}
+<div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
+     style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
+<div class="fixed inset-0 -z-10 bg-slate-950/82 bg-futuristic-grid"></div>
+
+<section class="relative flex-1"
+         id="league-dashboard-root"
+         data-league-id="{{ league.id }}"
+         data-can-manage="{% if can_manage %}true{% else %}false{% endif %}"
+         data-is-archived="{% if league.status == 'archived' %}true{% else %}false{% endif %}"
+         data-share-url="{{ share_url }}">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-8">
+    {% if not is_shared_view %}
+      {% include "generator/partials/league_subnav.html" %}
+    {% endif %}
+
+    <!-- League Header -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="dashboard-status-badge"
+                class="text-[11px] font-mono font-semibold uppercase tracking-wider px-3 py-1 rounded-full border
+                {% if league.status == 'active' %}bg-cyan-400/15 border-cyan-400/40 text-cyan-200
+                {% elif league.status == 'completed' %}bg-emerald-400/15 border-emerald-400/40 text-emerald-200
+                {% elif league.status == 'archived' %}bg-slate-800 border-slate-600 text-slate-300
+                {% else %}bg-amber-500/10 border-amber-400/35 text-amber-200{% endif %}">
+            {{ league.status_label }}
+          </span>
+          {% if is_shared_view or not can_manage %}
+          <span class="text-[11px] font-mono uppercase tracking-wider px-3 py-1 rounded-full border border-white/15 bg-white/5 text-slate-300">
+            Public Read-Only View
+          </span>
+          {% endif %}
+        </div>
+
+        <h1 class="ea-title">{{ league.name }}</h1>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs text-slate-300">
+          <span class="px-2.5 py-0.5 rounded-full border border-white/10 bg-slate-900/80">{{ league.format_label }}</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-white/10 bg-slate-900/80">{{ league.gender_label }} · {{ league.team_type_label }}</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-cyan-400/20 bg-cyan-500/10 font-mono text-cyan-200">{{ league.min_strength|stringformat:'.1f' }}–{{ league.max_strength|stringformat:'.1f' }}★</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-white/10 bg-slate-900/80 font-mono">Pts: {{ league.win_points }}W / {{ league.draw_points }}D / {{ league.loss_points }}L</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-white/10 bg-slate-900/80">Tie-breaker: {{ league.tie_breaker_label }}</span>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 print:hidden">
+        {% if league.is_public %}
+        <button type="button" id="copy-share-link-btn"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold border border-cyan-400/40 bg-slate-950/85 backdrop-blur-md text-cyan-200 hover:bg-cyan-500/20 transition-colors cursor-pointer">
+          Copy Share Link
+        </button>
+        {% endif %}
+        <a href="{{ export_excel_url }}"
+           class="px-3.5 py-2 rounded-full text-xs font-semibold border border-emerald-400/40 bg-slate-950/85 backdrop-blur-md text-emerald-200 hover:bg-emerald-500/20 transition-colors">
+          Export Excel
+        </a>
+        <a href="{{ export_pdf_url }}"
+           class="px-3.5 py-2 rounded-full text-xs font-semibold border border-amber-400/40 bg-slate-950/85 backdrop-blur-md text-amber-200 hover:bg-amber-500/20 transition-colors">
+          Export PDF
+        </a>
+        {% if can_manage %}
+          {% if league.status == 'archived' %}
+          <button type="button" id="dashboard-unarchive-btn"
+                  class="px-3.5 py-2 rounded-full text-xs font-semibold border border-white/25 bg-slate-950/85 backdrop-blur-md text-slate-200 hover:border-cyan-400/40 cursor-pointer">
+            Restore
+          </button>
+          {% else %}
+          <button type="button" id="dashboard-archive-btn"
+                  class="px-3.5 py-2 rounded-full text-xs font-semibold border border-white/25 bg-slate-950/85 backdrop-blur-md text-slate-200 hover:border-amber-400/40 hover:text-amber-200 cursor-pointer">
+            Archive
+          </button>
+          {% endif %}
+          <button type="button" id="dashboard-delete-btn"
+                  class="px-3.5 py-2 rounded-full text-xs font-semibold border border-rose-400/45 bg-slate-950/85 backdrop-blur-md text-rose-200 hover:bg-rose-500/25 cursor-pointer">
+            Delete
+          </button>
+        {% endif %}
+      </div>
+    </div>
+
+    <p id="dashboard-feedback" class="hidden text-xs sm:text-sm rounded-xl px-4 py-2.5 border text-center" role="status"></p>
+
+    <!-- Quick Jump Navigation -->
+    <nav class="flex flex-wrap items-center gap-2 print:hidden" aria-label="League dashboard sections">
+      <a href="#sec-overview" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Overview</a>
+      <a href="#sec-standings" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Standings</a>
+      <a href="#sec-fixtures" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Fixtures &amp; Results</a>
+      <a href="#sec-team-performance" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Team Performance</a>
+      <a href="#sec-statistics" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">League Statistics</a>
+    </nav>
+
+    <!-- 1. OVERVIEW -->
+    <section id="sec-overview" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-cyan-300/90">League Overview</h2>
+        <span id="overview-completion-label" class="text-xs font-mono text-secondary font-semibold">
+          {{ dashboard.statistics.completion_percentage }}% Completed
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Teams</span>
+          <span id="kpi-teams-count" class="block text-2xl font-bold text-white tabular-nums mt-1">{{ dashboard.participants|length }}</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Fixtures</span>
+          <span id="kpi-total-fixtures" class="block text-2xl font-bold text-white tabular-nums mt-1">{{ dashboard.statistics.total_fixtures }}</span>
+        </div>
+        <div class="rounded-xl border border-emerald-400/20 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Completed</span>
+          <span id="kpi-completed-matches" class="block text-2xl font-bold text-emerald-300 tabular-nums mt-1">{{ dashboard.statistics.completed_matches }}</span>
+        </div>
+        <div class="rounded-xl border border-cyan-400/20 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Remaining</span>
+          <span id="kpi-remaining-matches" class="block text-2xl font-bold text-cyan-300 tabular-nums mt-1">{{ dashboard.statistics.remaining_matches }}</span>
+        </div>
+        <div class="rounded-xl border border-amber-400/20 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Completion</span>
+          <span id="kpi-completion-pct" class="block text-2xl font-bold text-secondary tabular-nums mt-1">{{ dashboard.statistics.completion_percentage }}%</span>
+        </div>
+        <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5">
+          <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Total Goals</span>
+          <span id="kpi-total-goals" class="block text-2xl font-bold text-white tabular-nums mt-1">{{ dashboard.statistics.total_goals }}</span>
+        </div>
+      </div>
+
+      <div class="w-full h-2 rounded-full bg-slate-800/90 overflow-hidden">
+        <div id="overview-progress-bar"
+             class="h-full bg-gradient-to-r from-cyan-400 to-secondary transition-all duration-300"
+             style="width: {{ dashboard.statistics.completion_percentage }}%;"></div>
+      </div>
+    </section>
+
+    <!-- 2. STANDINGS + 5. LEAGUE STATISTICS -->
+    <div class="grid grid-cols-1 xl:grid-cols-[1fr_400px] gap-6 items-start">
+      <!-- Standings -->
+      <section id="sec-standings" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">League Standings</h2>
+            <p class="text-xs text-slate-400">Dynamically calculated from completed matches · Click a team for detailed performance</p>
+          </div>
+          <span class="text-[11px] font-mono text-cyan-300/80">{{ league.win_points }}W · {{ league.draw_points }}D · {{ league.loss_points }}L</span>
+        </div>
+
+        <div class="overflow-x-auto -mx-2 px-2">
+          <table id="standings-table" class="w-full text-left border-collapse text-xs sm:text-sm min-w-[560px]">
+            <thead>
+              <tr class="border-b border-cyan-400/20 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                <th class="py-2.5 px-2 text-center w-10">Pos</th>
+                <th class="py-2.5 px-2">Team</th>
+                <th class="py-2.5 px-1.5 text-center">P</th>
+                <th class="py-2.5 px-1.5 text-center">W</th>
+                <th class="py-2.5 px-1.5 text-center">D</th>
+                <th class="py-2.5 px-1.5 text-center">L</th>
+                <th class="py-2.5 px-1.5 text-center">GF</th>
+                <th class="py-2.5 px-1.5 text-center">GA</th>
+                <th class="py-2.5 px-1.5 text-center">GD</th>
+                <th class="py-2.5 px-2 text-center text-secondary">Pts</th>
+                <th class="py-2.5 px-2 hidden sm:table-cell text-right">Form</th>
+              </tr>
+            </thead>
+            <tbody id="standings-tbody" class="divide-y divide-white/5">
+              {% for row in dashboard.standings %}
+              <tr class="standings-row hover:bg-cyan-400/5 transition-colors {% if row.position == 1 %}bg-secondary/5{% endif %}"
+                  data-team-id="{{ row.team_id }}">
+                <td class="py-2.5 px-2 text-center font-mono font-bold {% if row.position == 1 %}text-secondary{% else %}text-slate-300{% endif %}">
+                  {{ row.position }}
+                </td>
+                <td class="py-2.5 px-2">
+                  <button type="button"
+                          data-inspect-team-id="{{ row.team_id }}"
+                          class="flex items-center gap-2.5 text-left hover:text-cyan-200 transition-colors cursor-pointer min-w-0">
+                    {% include "generator/partials/team_crest.html" with logo_url=row.team.logo name=row.team.name initials=row.team.initials size_class="w-7 h-7" %}
+                    <span class="font-semibold text-white truncate max-w-[160px] sm:max-w-[220px]">{{ row.team.name }}</span>
+                  </button>
+                </td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-slate-200">{{ row.played }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-emerald-300">{{ row.won }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-slate-300">{{ row.drawn }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-rose-300">{{ row.lost }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-slate-200">{{ row.gf }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums text-slate-200">{{ row.ga }}</td>
+                <td class="py-2.5 px-1.5 text-center font-mono tabular-nums {% if row.gd > 0 %}text-emerald-300{% elif row.gd < 0 %}text-rose-300{% else %}text-slate-400{% endif %}">
+                  {% if row.gd > 0 %}+{{ row.gd }}{% else %}{{ row.gd }}{% endif %}
+                </td>
+                <td class="py-2.5 px-2 text-center font-mono font-bold tabular-nums text-secondary text-sm sm:text-base">{{ row.points }}</td>
+                <td class="py-2.5 px-2 hidden sm:table-cell text-right">
+                  <div class="inline-flex items-center gap-1 justify-end">
+                    {% for f in row.form %}
+                    <span class="inline-flex items-center justify-center w-5 h-5 rounded text-[10px] font-mono font-bold
+                      {% if f == 'W' %}bg-emerald-500/20 text-emerald-300 border border-emerald-400/30
+                      {% elif f == 'D' %}bg-slate-700/60 text-slate-200 border border-white/15
+                      {% else %}bg-rose-500/20 text-rose-300 border border-rose-400/30{% endif %}">
+                      {{ f }}
+                    </span>
+                    {% empty %}
+                    <span class="text-[11px] text-slate-500">—</span>
+                    {% endfor %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- League Statistics -->
+      <section id="sec-statistics" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+        <h2 class="text-base sm:text-lg font-bold text-white">League Statistics</h2>
+        <div id="league-statistics-cards" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Total Goals</span>
+              <span class="block text-xl font-bold text-white tabular-nums mt-1">{{ dashboard.statistics.total_goals }}</span>
+            </div>
+            <div class="rounded-xl border border-cyan-400/20 bg-slate-950/75 p-3.5">
+              <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Avg Goals / Match</span>
+              <span class="block text-xl font-bold text-cyan-200 tabular-nums mt-1">{{ dashboard.statistics.average_goals_display }}</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5 space-y-1.5">
+            <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Highest-Scoring Match</span>
+            {% if dashboard.statistics.highest_scoring_match %}
+            {% with hm=dashboard.statistics.highest_scoring_match %}
+            <p class="text-sm font-semibold text-white">
+              {{ hm.home_team.name }} <span class="text-secondary font-mono">{{ hm.home_score }}–{{ hm.away_score }}</span> {{ hm.away_team.name }}
+            </p>
+            <p class="text-[11px] text-slate-400 font-mono">Round {{ hm.round_number }} · {{ hm.total_goals }} total goals</p>
+            {% endwith %}
+            {% else %}
+            <p class="text-xs text-slate-500">No completed matches yet.</p>
+            {% endif %}
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5 space-y-1.5">
+            <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Top-Scoring Team</span>
+            {% if dashboard.statistics.top_scoring_team %}
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                {% include "generator/partials/team_crest.html" with logo_url=dashboard.statistics.top_scoring_team.team.logo name=dashboard.statistics.top_scoring_team.team.name initials=dashboard.statistics.top_scoring_team.team.initials size_class="w-7 h-7" %}
+                <span class="text-sm font-semibold text-white truncate">{{ dashboard.statistics.top_scoring_team.team.name }}</span>
+              </div>
+              <span class="text-sm font-mono font-bold text-emerald-300 shrink-0">{{ dashboard.statistics.top_scoring_team.gf }} GF</span>
+            </div>
+            {% else %}
+            <p class="text-xs text-slate-500">No completed matches yet.</p>
+            {% endif %}
+          </div>
+
+          <div class="rounded-xl border border-white/10 bg-slate-950/75 p-3.5 space-y-1.5">
+            <span class="block text-[11px] font-mono uppercase tracking-wider text-slate-400">Best Defensive Team</span>
+            {% if dashboard.statistics.best_defensive_team %}
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                {% include "generator/partials/team_crest.html" with logo_url=dashboard.statistics.best_defensive_team.team.logo name=dashboard.statistics.best_defensive_team.team.name initials=dashboard.statistics.best_defensive_team.team.initials size_class="w-7 h-7" %}
+                <span class="text-sm font-semibold text-white truncate">{{ dashboard.statistics.best_defensive_team.team.name }}</span>
+              </div>
+              <span class="text-sm font-mono font-bold text-cyan-200 shrink-0">{{ dashboard.statistics.best_defensive_team.ga }} GA</span>
+            </div>
+            {% else %}
+            <p class="text-xs text-slate-500">No completed matches yet.</p>
+            {% endif %}
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 3. FIXTURES & RESULTS -->
+    <section id="sec-fixtures" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Fixtures &amp; Results</h2>
+          <p class="text-xs text-slate-400">
+            {% if can_manage %}Enter match scores, adjust match dates, set statuses, or reorder fixtures within each round.{% else %}Full schedule and match outcomes organized by round.{% endif %}
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter fixtures by status">
+            <button type="button" data-fixture-status-filter="all" class="fixture-filter-btn px-3 py-1 rounded-full text-xs font-semibold border pill-active-gold border-secondary cursor-pointer">All</button>
+            <button type="button" data-fixture-status-filter="scheduled" class="fixture-filter-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/15 bg-slate-950/75 text-slate-300 hover:text-white cursor-pointer">Upcoming</button>
+            <button type="button" data-fixture-status-filter="completed" class="fixture-filter-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/15 bg-slate-950/75 text-slate-300 hover:text-white cursor-pointer">Completed</button>
+            <button type="button" data-fixture-status-filter="postponed" class="fixture-filter-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/15 bg-slate-950/75 text-slate-300 hover:text-white cursor-pointer">Postponed</button>
+            <button type="button" data-fixture-status-filter="cancelled" class="fixture-filter-btn px-3 py-1 rounded-full text-xs font-semibold border border-white/15 bg-slate-950/75 text-slate-300 hover:text-white cursor-pointer">Cancelled</button>
+          </div>
+          <select id="fixture-round-filter" aria-label="Filter by round"
+                  class="rounded-full border border-white/15 bg-slate-950/85 text-white px-3 py-1 text-xs">
+            <option value="all" class="bg-slate-950">All Rounds</option>
+            {% for rnd in dashboard.rounds %}
+            <option value="{{ rnd.round_number }}" class="bg-slate-950">Round {{ rnd.round_number }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div id="fixtures-rounds-container" class="space-y-5">
+        {% for rnd in dashboard.rounds %}
+        <div class="round-card rounded-2xl border border-white/10 bg-slate-950/60 p-4 sm:p-5 space-y-3" data-round-number="{{ rnd.round_number }}">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider px-2.5 py-1 rounded-md bg-cyan-400/10 border border-cyan-400/25 text-cyan-200">
+                Round {{ rnd.round_number }}
+              </span>
+              {% if league.format == 'double_round_robin' %}
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full border border-white/10 bg-white/5 text-slate-300">
+                Leg {{ rnd.leg }}
+              </span>
+              {% endif %}
+            </div>
+            {% if rnd.bye_team %}
+            <div class="inline-flex items-center gap-2 text-xs px-3 py-1 rounded-full border border-amber-400/30 bg-amber-500/10 text-amber-200">
+              <span class="font-mono uppercase text-[10px]">Bye:</span>
+              {% include "generator/partials/team_crest.html" with logo_url=rnd.bye_team.logo name=rnd.bye_team.name initials=rnd.bye_team.initials size_class="w-4 h-4" %}
+              <span class="font-semibold">{{ rnd.bye_team.name }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="space-y-2.5">
+            {% for fx in rnd.fixtures %}
+            <div class="fixture-row rounded-xl border border-white/10 bg-slate-900/75 p-3 sm:p-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                 data-fixture-id="{{ fx.id }}" data-status="{{ fx.status }}">
+              <div class="flex-1 min-w-0 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-3">
+                <div class="flex items-center justify-end gap-2 min-w-0 text-right">
+                  <span class="text-xs sm:text-sm font-semibold text-white truncate">{{ fx.home_team.name }}</span>
+                  {% include "generator/partials/team_crest.html" with logo_url=fx.home_team.logo name=fx.home_team.name initials=fx.home_team.initials size_class="w-7 h-7" %}
+                </div>
+
+                <div class="px-2.5 py-1 rounded-lg border border-cyan-400/20 bg-slate-950/90 text-center min-w-[74px]">
+                  {% if fx.status == 'completed' %}
+                  <span class="font-mono font-bold text-sm text-secondary">{{ fx.home_score }} - {{ fx.away_score }}</span>
+                  {% else %}
+                  <span class="font-mono text-[11px] uppercase text-slate-300">{{ fx.status_label }}</span>
+                  {% endif %}
+                </div>
+
+                <div class="flex items-center gap-2 min-w-0">
+                  {% include "generator/partials/team_crest.html" with logo_url=fx.away_team.logo name=fx.away_team.name initials=fx.away_team.initials size_class="w-7 h-7" %}
+                  <span class="text-xs sm:text-sm font-semibold text-white truncate">{{ fx.away_team.name }}</span>
+                </div>
+              </div>
+
+              <div class="text-[11px] font-mono text-slate-400 shrink-0 text-right">
+                {% if fx.match_date_display %}{{ fx.match_date_display }}{% else %}Unscheduled date{% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- 4. TEAM PERFORMANCE -->
+    <section id="sec-team-performance" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Team Performance</h2>
+          <p class="text-xs text-slate-400">Select any participating team to view detailed statistics and match history</p>
+        </div>
+
+        <select id="team-performance-select" aria-label="Select team for performance breakdown"
+                class="rounded-xl border border-slate-700/90 bg-slate-900/90 text-white px-3.5 py-2 text-xs sm:text-sm min-w-[220px]">
+          {% for row in dashboard.standings %}
+          <option value="{{ row.team_id }}" class="bg-slate-950" {% if row.team_id == dashboard.selected_team_id %}selected{% endif %}>
+            #{{ row.position }} {{ row.team.name }} ({{ row.points }} pts)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div id="team-performance-body" class="space-y-5">
+        {% if dashboard.selected_performance %}
+        {% with tp=dashboard.selected_performance %}
+        <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-cyan-400/20 bg-slate-950/75 p-4">
+          <div class="flex items-center gap-3.5 min-w-0">
+            {% include "generator/partials/team_crest.html" with logo_url=tp.team.logo name=tp.team.name initials=tp.team.initials size_class="w-12 h-12" %}
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-bold text-white truncate">{{ tp.team.name }}</h3>
+              <p class="text-xs text-slate-400">{{ tp.team.country }} · {{ tp.team.division }} · {{ tp.team.strength }}★</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-center">
+            <div class="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80"><span class="block text-[10px] font-mono text-slate-400">POS</span><span class="font-mono font-bold text-secondary">#{{ tp.position }}</span></div>
+            <div class="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80"><span class="block text-[10px] font-mono text-slate-400">P</span><span class="font-mono font-bold text-white">{{ tp.played }}</span></div>
+            <div class="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80"><span class="block text-[10px] font-mono text-slate-400">W-D-L</span><span class="font-mono font-bold text-white">{{ tp.won }}-{{ tp.drawn }}-{{ tp.lost }}</span></div>
+            <div class="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80"><span class="block text-[10px] font-mono text-slate-400">GF/GA</span><span class="font-mono font-bold text-white">{{ tp.gf }}/{{ tp.ga }}</span></div>
+            <div class="px-3 py-1.5 rounded-lg border border-white/10 bg-slate-900/80"><span class="block text-[10px] font-mono text-slate-400">GD</span><span class="font-mono font-bold text-cyan-200">{{ tp.gd }}</span></div>
+            <div class="px-3 py-1.5 rounded-lg border border-secondary/35 bg-secondary/10"><span class="block text-[10px] font-mono text-secondary">PTS</span><span class="font-mono font-bold text-secondary">{{ tp.points }}</span></div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          {% for m in tp.matches %}
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-slate-950/70 px-3.5 py-2.5 text-xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="font-mono text-slate-400">R{{ m.round_number }}</span>
+              <span class="px-2 py-0.5 rounded bg-white/5 border border-white/10 text-[10px] font-mono uppercase text-slate-300">{{ m.venue }}</span>
+              {% include "generator/partials/team_crest.html" with logo_url=m.opponent.logo name=m.opponent.name initials=m.opponent.initials size_class="w-6 h-6" %}
+              <span class="font-semibold text-white truncate">vs {{ m.opponent.name }}</span>
+            </div>
+            <div class="flex items-center gap-2.5 font-mono">
+              {% if m.status == 'completed' %}
+              <span class="font-bold text-white">{{ m.team_score }} - {{ m.opponent_score }}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold
+                {% if m.outcome == 'W' %}bg-emerald-500/20 text-emerald-300
+                {% elif m.outcome == 'D' %}bg-slate-700 text-slate-200
+                {% else %}bg-rose-500/20 text-rose-300{% endif %}">{{ m.outcome }}</span>
+              {% else %}
+              <span class="text-slate-400">{{ m.status_label }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% endwith %}
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</section>
+
+<script id="initial-dashboard-data" type="application/json">{{ dashboard_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/league_common.js' %}?v=20261212c"></script>
+<script src="{% static 'js/league_dashboard.js' %}?v=20261212c"></script>
+{% endblock %}

@@ -1,7 +1,7 @@
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import views
+from . import views, views_leagues
 
 urlpatterns = [
     path("", RedirectView.as_view(pattern_name="match_generator", permanent=False), name="home"),
@@ -15,7 +15,18 @@ urlpatterns = [
     path("terms", views.legal_view, {"page": "terms"}, name="terms"),
     path("privacy-policy", views.legal_view, {"page": "privacy"}, name="privacy_policy"),
     path("cookies", views.legal_view, {"page": "cookies"}, name="cookies"),
-    # JSON API endpoints
+    # League Management pages
+    path("leagues", views_leagues.leagues_list_view, name="leagues_list"),
+    path("leagues/", RedirectView.as_view(pattern_name="leagues_list", permanent=False)),
+    path("leagues/create", views_leagues.league_create_view, name="league_create"),
+    path("leagues/share/<uuid:share_token>", views_leagues.league_share_view, name="league_share"),
+    path("leagues/share/<uuid:share_token>/export/excel", views_leagues.league_share_export_excel_view, name="league_share_export_excel"),
+    path("leagues/share/<uuid:share_token>/export/pdf", views_leagues.league_share_export_pdf_view, name="league_share_export_pdf"),
+    path("leagues/<int:league_id>", views_leagues.league_dashboard_view, name="league_dashboard"),
+    path("leagues/<int:league_id>/setup", views_leagues.league_setup_view, name="league_setup"),
+    path("leagues/<int:league_id>/export/excel", views_leagues.league_export_excel_view, name="league_export_excel"),
+    path("leagues/<int:league_id>/export/pdf", views_leagues.league_export_pdf_view, name="league_export_pdf"),
+    # Existing Match Generator JSON API endpoints
     path("api/filters/", views.api_filters_view, name="api_filters"),
     path("api/generate/", views.api_generate_view, name="api_generate"),
     path("api/preferences/", views.api_preferences_view, name="api_preferences"),
@@ -23,4 +34,25 @@ urlpatterns = [
     path("api/history/reset/", views.api_reset_history_and_exclusions_view, name="api_reset_history_and_exclusions"),
     path("api/history/clear/", views.api_clear_history_view, name="api_clear_history"),
     path("api/exclusions/reset/", views.api_reset_exclusions_view, name="api_reset_exclusions"),
+    # League Management JSON API endpoints
+    path("api/leagues/eligible-teams/", views_leagues.api_eligible_teams_view, name="api_eligible_teams"),
+    path("api/leagues/create/", views_leagues.api_league_create_view, name="api_league_create"),
+    path("api/leagues/<int:league_id>/config/", views_leagues.api_league_update_config_view, name="api_league_update_config"),
+    path("api/leagues/<int:league_id>/eligible-teams/", views_leagues.api_league_eligible_teams_view, name="api_league_eligible_teams"),
+    path("api/leagues/<int:league_id>/select-random/", views_leagues.api_league_select_random_view, name="api_league_select_random"),
+    path("api/leagues/<int:league_id>/replace-team/", views_leagues.api_league_replace_team_view, name="api_league_replace_team"),
+    path("api/leagues/<int:league_id>/toggle-lock/", views_leagues.api_league_toggle_lock_view, name="api_league_toggle_lock"),
+    path("api/leagues/<int:league_id>/add-team/", views_leagues.api_league_add_team_view, name="api_league_add_team"),
+    path("api/leagues/<int:league_id>/remove-team/", views_leagues.api_league_remove_team_view, name="api_league_remove_team"),
+    path("api/leagues/<int:league_id>/set-teams/", views_leagues.api_league_set_teams_view, name="api_league_set_teams"),
+    path("api/leagues/<int:league_id>/confirm-teams/", views_leagues.api_league_confirm_teams_view, name="api_league_confirm_teams"),
+    path("api/leagues/<int:league_id>/unlock-teams/", views_leagues.api_league_unlock_teams_view, name="api_league_unlock_teams"),
+    path("api/leagues/<int:league_id>/generate-fixtures/", views_leagues.api_league_generate_fixtures_view, name="api_league_generate_fixtures"),
+    path("api/leagues/<int:league_id>/fixtures/<int:fixture_id>/result/", views_leagues.api_fixture_result_view, name="api_fixture_result"),
+    path("api/leagues/<int:league_id>/fixtures/<int:fixture_id>/delete-result/", views_leagues.api_fixture_delete_result_view, name="api_fixture_delete_result"),
+    path("api/leagues/<int:league_id>/fixtures/<int:fixture_id>/schedule/", views_leagues.api_fixture_schedule_view, name="api_fixture_schedule"),
+    path("api/leagues/<int:league_id>/fixtures/reorder/", views_leagues.api_fixtures_reorder_view, name="api_fixtures_reorder"),
+    path("api/leagues/<int:league_id>/archive/", views_leagues.api_league_archive_view, name="api_league_archive"),
+    path("api/leagues/<int:league_id>/unarchive/", views_leagues.api_league_unarchive_view, name="api_league_unarchive"),
+    path("api/leagues/<int:league_id>/delete/", views_leagues.api_league_delete_view, name="api_league_delete"),
 ]

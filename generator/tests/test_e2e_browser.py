@@ -1,13 +1,12 @@
 import os
+import tempfile
 from pathlib import Path
 
 from django.core.management import call_command
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from playwright.sync_api import sync_playwright
 
-SCREENSHOT_DIR = Path(
-    r"C:\Users\user\.gemini\antigravity\brain\c4c057f0-0f3d-4022-a6f0-dbc87ae9ba9e\scratch\e2e_shots_fc27"
-)
+SCREENSHOT_DIR = Path(tempfile.gettempdir()) / "fifamatchcreator_e2e_shots"
 
 
 class EndToEndBrowserTests(StaticLiveServerTestCase):

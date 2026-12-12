@@ -1,0 +1,12 @@
+{% if logo_url %}
+<img src="{{ logo_url }}" alt="{{ name }}"
+     class="{{ size_class|default:'w-9 h-9' }} object-contain shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
+     onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+<div class="hidden {{ size_class|default:'w-9 h-9' }} rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+  {{ initials }}
+</div>
+{% else %}
+<div class="{{ size_class|default:'w-9 h-9' }} rounded-full bg-gradient-to-br from-[#082254] to-[#020b1f] border border-cyan-400/25 flex items-center justify-center text-white text-xs font-bold shrink-0">
+  {{ initials }}
+</div>
+{% endif %}
