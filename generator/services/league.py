@@ -1234,6 +1234,347 @@ def calculate_league_statistics(
     }
 
 
+def calculate_league_finale(
+    league: League,
+    standings: List[dict],
+    stats: dict,
+    fixtures: Sequence[Fixture],
+) -> Optional[dict]:
+    """
+    Build podium winners, season awards, and data-driven football roasts once all
+    playable fixtures in the league have been completed.
+    """
+    is_finished = bool(
+        league.fixtures_generated
+        and stats.get("playable_matches", 0) > 0
+        and stats.get("completed_matches", 0) == stats.get("playable_matches", 0)
+    )
+    if not is_finished or not standings:
+        return None
+
+    medal_labels = {1: "Champion", 2: "Runner-Up", 3: "3rd Place"}
+    podium = []
+    for row in standings[:3]:
+        rank = row["position"]
+        podium.append(
+            {
+                "rank": rank,
+                "medal_label": medal_labels.get(rank, f"#{rank}"),
+                "team": row["team"],
+                "points": row["points"],
+                "played": row["played"],
+                "won": row["won"],
+                "drawn": row["drawn"],
+                "lost": row["lost"],
+                "gf": row["gf"],
+                "ga": row["ga"],
+                "gd": row["gd"],
+                "gd_display": f"+{row['gd']}" if row["gd"] > 0 else str(row["gd"]),
+                "form": row["form"],
+            }
+        )
+
+    completed_fixtures = [
+        f
+        for f in fixtures
+        if f.status == Fixture.STATUS_COMPLETED
+        and f.home_score is not None
+        and f.away_score is not None
+    ]
+
+    clean_sheets: Dict[int, int] = {r["team_id"]: 0 for r in standings}
+    biggest_win = None
+    best_margin = 0
+    total_draws = 0
+    for fx in completed_fixtures:
+        hs = int(fx.home_score)
+        aws = int(fx.away_score)
+        if aws == 0 and fx.home_team_id in clean_sheets:
+            clean_sheets[fx.home_team_id] += 1
+        if hs == 0 and fx.away_team_id in clean_sheets:
+            clean_sheets[fx.away_team_id] += 1
+        if hs == aws:
+            total_draws += 1
+        margin = abs(hs - aws)
+        if margin > best_margin:
+            best_margin = margin
+            home_won = hs > aws
+            winner = fx.home_team if home_won else fx.away_team
+            loser = fx.away_team if home_won else fx.home_team
+            biggest_win = {
+                "round_number": fx.round_number,
+                "winner": winner.to_dict(),
+                "loser": loser.to_dict(),
+                "winner_score": hs if home_won else aws,
+                "loser_score": aws if home_won else hs,
+                "margin": margin,
+            }
+
+    clean_sheet_leader = None
+    if clean_sheets:
+        cs_row = max(
+            standings,
+            key=lambda r: (clean_sheets.get(r["team_id"], 0), -r["ga"], -r["position"]),
+        )
+        cs_count = clean_sheets.get(cs_row["team_id"], 0)
+        if cs_count > 0:
+            clean_sheet_leader = {
+                "team": cs_row["team"],
+                "clean_sheets": cs_count,
+            }
+
+    champion = standings[0]
+    roasts: List[dict] = []
+
+    # 1. Wooden spoon / bottom of table roast
+    if len(standings) >= 2:
+        last_row = standings[-1]
+        last_name = last_row["team"]["name"]
+        if last_row["points"] == 0:
+            roasts.append(
+                {
+                    "tag": "0 Points Club",
+                    "tone": "rose",
+                    "team": last_row["team"],
+                    "headline": f"{last_name} forgot the points at home",
+                    "body": (
+                        f"Zero points across {last_row['played']} matches "
+                        f"({last_row['gf']} GF, {last_row['ga']} GA). "
+                        "Strictly showed up for the cardio and post-match oranges."
+                    ),
+                }
+            )
+        elif last_row["won"] == 0:
+            roasts.append(
+                {
+                    "tag": "Winless Season",
+                    "tone": "rose",
+                    "team": last_row["team"],
+                    "headline": f"{last_name} treated wins like DLC",
+                    "body": (
+                        f"Finished #{last_row['position']} with {last_row['points']} pts and 0 wins "
+                        f"in {last_row['played']} games ({last_row['drawn']}D, {last_row['lost']}L)."
+                    ),
+                }
+            )
+        else:
+            gd_str = f"+{last_row['gd']}" if last_row["gd"] > 0 else str(last_row["gd"])
+            roasts.append(
+                {
+                    "tag": "Wooden Spoon",
+                    "tone": "rose",
+                    "team": last_row["team"],
+                    "headline": f"{last_name} held the table up from underneath",
+                    "body": (
+                        f"Finished dead last (#{last_row['position']}) with {last_row['points']} pts "
+                        f"and a {gd_str} goal difference. Somebody send a rescue flare."
+                    ),
+                }
+            )
+
+    # 2. Biggest blowout roast
+    if biggest_win and biggest_win["margin"] >= 3:
+        loser = biggest_win["loser"]
+        winner = biggest_win["winner"]
+        roasts.append(
+            {
+                "tag": "Controller Disconnected",
+                "tone": "amber",
+                "team": loser,
+                "headline": f"{loser['name']} caught a {biggest_win['winner_score']}-{biggest_win['loser_score']} clinic",
+                "body": (
+                    f"{winner['name']} dismantled {loser['name']} by {biggest_win['margin']} goals "
+                    f"in Round {biggest_win['round_number']}. Someone definitely unplugged the controller."
+                ),
+            }
+        )
+
+    # 3. Leakiest defense roast
+    played_rows = [r for r in standings if r["played"] > 0]
+    if played_rows:
+        leakiest = max(played_rows, key=lambda r: (r["ga"], -r["gf"], r["position"]))
+        if leakiest["ga"] >= 3 and leakiest["team_id"] != champion["team_id"]:
+            ga_avg = leakiest["ga"] / max(1, leakiest["played"])
+            roasts.append(
+                {
+                    "tag": "Open Door Policy",
+                    "tone": "rose",
+                    "team": leakiest["team"],
+                    "headline": f"{leakiest['team']['name']} turned defense into a charity",
+                    "body": (
+                        f"Conceded {leakiest['ga']} goals in {leakiest['played']} games "
+                        f"({ga_avg:.1f} per match). Opposing strikers are still sending thank-you cards."
+                    ),
+                }
+            )
+
+    # 4. Goal-shy attack roast
+    if played_rows and len(standings) >= 3:
+        shyest = min(played_rows, key=lambda r: (r["gf"], -r["ga"], -r["position"]))
+        if shyest["team_id"] != champion["team_id"] and (
+            shyest["gf"] == 0 or shyest["gf"] <= shyest["played"] // 2
+        ):
+            if shyest["gf"] == 0:
+                roasts.append(
+                    {
+                        "tag": "Shooting Blanks",
+                        "tone": "amber",
+                        "team": shyest["team"],
+                        "headline": f"{shyest['team']['name']} didn't trouble the net once",
+                        "body": (
+                            f"0 goals in {shyest['played']} matches. The crossbar owes them rent "
+                            "and the goalkeeper barely broke a sweat."
+                        ),
+                    }
+                )
+            else:
+                roasts.append(
+                    {
+                        "tag": "Goal Shortage",
+                        "tone": "amber",
+                        "team": shyest["team"],
+                        "headline": f"{shyest['team']['name']} misplaced the shooting boots",
+                        "body": (
+                            f"Managed just {shyest['gf']} goal(s) across {shyest['played']} games — "
+                            "allergic to the penalty box."
+                        ),
+                    }
+                )
+
+    # 5. Star-rating reality check (overrated favorite or underdog giant-slayer)
+    if len(standings) >= 2:
+        max_stars = max(Decimal(r["team"]["strength"]) for r in standings)
+        top_rated_non_champs = [
+            r
+            for r in standings
+            if Decimal(r["team"]["strength"]) == max_stars and r["position"] > 1
+        ]
+        if top_rated_non_champs:
+            flop = max(top_rated_non_champs, key=lambda r: r["position"])
+            roasts.append(
+                {
+                    "tag": "Rating Fraud Alert",
+                    "tone": "cyan",
+                    "team": flop["team"],
+                    "headline": f"{flop['team']['name']} ({flop['team']['strength']}★) fumbled the favorites tag",
+                    "body": (
+                        f"Walked in among the highest-rated squads at {flop['team']['strength']}★ "
+                        f"and still finished #{flop['position']} with {flop['points']} pts."
+                    ),
+                }
+            )
+        elif Decimal(champion["team"]["strength"]) < max_stars:
+            roasts.append(
+                {
+                    "tag": "Giant Killer",
+                    "tone": "emerald",
+                    "team": champion["team"],
+                    "headline": f"{champion['team']['name']} tore up the star ratings",
+                    "body": (
+                        f"Entered at {champion['team']['strength']}★ against {max_stars:.1f}★ heavyweights "
+                        "and walked off with the trophy anyway."
+                    ),
+                }
+            )
+
+    # 6. Draw merchant roast
+    if played_rows:
+        draw_king = max(played_rows, key=lambda r: (r["drawn"], r["points"]))
+        if draw_king["drawn"] >= 2 and draw_king["drawn"] * 2 >= draw_king["played"]:
+            roasts.append(
+                {
+                    "tag": "Draw Merchant",
+                    "tone": "cyan",
+                    "team": draw_king["team"],
+                    "headline": f"{draw_king['team']['name']} couldn't pick a side",
+                    "body": (
+                        f"Shared the points in {draw_king['drawn']} of {draw_king['played']} matches — "
+                        "diplomacy FC."
+                    ),
+                }
+            )
+
+    # 7. Title race drama / Champion flex
+    if len(standings) >= 2:
+        runner_up = standings[1]
+        if champion["points"] == runner_up["points"]:
+            roasts.append(
+                {
+                    "tag": "Tie-Breaker Heartbreak",
+                    "tone": "gold",
+                    "team": runner_up["team"],
+                    "headline": f"{runner_up['team']['name']} lost the crown on tie-breakers",
+                    "body": (
+                        f"Finished level on {champion['points']} pts with {champion['team']['name']} "
+                        f"but fell short on tie-breakers. That missed sitter will haunt group chats."
+                    ),
+                }
+            )
+        elif champion["points"] - runner_up["points"] == 1:
+            roasts.append(
+                {
+                    "tag": "1-Point Heartbreak",
+                    "tone": "gold",
+                    "team": runner_up["team"],
+                    "headline": f"{runner_up['team']['name']} missed the trophy by a whisker",
+                    "body": (
+                        f"Finished with {runner_up['points']} pts to {champion['team']['name']}'s "
+                        f"{champion['points']} pts. Close enough to smell the confetti."
+                    ),
+                }
+            )
+        elif champion["lost"] == 0:
+            roasts.append(
+                {
+                    "tag": "The Invincibles",
+                    "tone": "gold",
+                    "team": champion["team"],
+                    "headline": f"{champion['team']['name']} went unbeaten all season",
+                    "body": (
+                        f"{champion['won']}W-{champion['drawn']}D-0L with {champion['gf']} goals scored. "
+                        "Everyone else was strictly playing for silver."
+                    ),
+                }
+            )
+        else:
+            roasts.append(
+                {
+                    "tag": "Crown Claimed",
+                    "tone": "gold",
+                    "team": champion["team"],
+                    "headline": f"{champion['team']['name']} own the bragging rights",
+                    "body": (
+                        f"Wrapped up the league with {champion['points']} pts ({champion['won']}W-{champion['drawn']}D-{champion['lost']}L) "
+                        "and left the rest arguing over excuses."
+                    ),
+                }
+            )
+
+    return {
+        "champion": champion,
+        "podium": podium,
+        "awards": {
+            "golden_boot": stats.get("top_scoring_team"),
+            "golden_glove": (
+                {
+                    **(stats.get("best_defensive_team") or {}),
+                    "clean_sheets": clean_sheets.get(
+                        stats["best_defensive_team"]["team"]["id"], 0
+                    ),
+                }
+                if stats.get("best_defensive_team")
+                else None
+            ),
+            "clean_sheet_leader": clean_sheet_leader,
+            "biggest_win": biggest_win,
+            "highest_scoring_match": stats.get("highest_scoring_match"),
+            "total_draws": total_draws,
+            "invincible_champion": champion["lost"] == 0,
+        },
+        "roasts": roasts[:6],
+    }
+
+
 def get_league_dashboard_data(league: League, selected_team_id: Optional[int] = None) -> dict:
     """Assemble full dashboard payload (overview, standings, rounds/fixtures, team performance, stats)."""
     participants = list(
@@ -1253,6 +1594,9 @@ def get_league_dashboard_data(league: League, selected_team_id: Optional[int] = 
     )
     stats = calculate_league_statistics(
         league, standings=standings, fixtures=fixtures
+    )
+    finale = calculate_league_finale(
+        league, standings=standings, stats=stats, fixtures=fixtures
     )
 
     fixtures_by_round: Dict[int, List[dict]] = {}
@@ -1329,6 +1673,7 @@ def get_league_dashboard_data(league: League, selected_team_id: Optional[int] = 
         "standings": standings,
         "rounds": rounds_payload,
         "statistics": stats,
+        "finale": finale,
         "team_performances": team_performances,
         "selected_team_id": selected_team_id,
         "selected_performance": selected_performance,

@@ -7,6 +7,7 @@
 <div class="fixed inset-0 -z-20 bg-cover bg-center bg-no-repeat scale-[1.02]"
      style="background-image: url('{% static 'img/stadium-bg.jpg' %}');"></div>
 <div class="fixed inset-0 -z-10 bg-slate-950/82 bg-futuristic-grid"></div>
+<canvas id="celebration-confetti-canvas" class="hidden pointer-events-none fixed inset-0 z-50 w-full h-full" aria-hidden="true"></canvas>
 
 <section class="relative flex-1"
          id="league-dashboard-root"
@@ -88,15 +89,16 @@
 
     <!-- Quick Jump Navigation -->
     <nav class="flex flex-wrap items-center gap-2 print:hidden" aria-label="League dashboard sections">
-      <a href="#sec-overview" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Overview</a>
-      <a href="#sec-standings" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Standings</a>
-      <a href="#sec-fixtures" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Fixtures &amp; Results</a>
-      <a href="#sec-team-performance" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">Team Performance</a>
-      <a href="#sec-statistics" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/75 text-slate-300 hover:text-white hover:border-cyan-400/40">League Statistics</a>
+      <a href="#sec-overview" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-300 hover:text-white hover:border-cyan-400/40">Overview</a>
+      <a id="jump-finale-link" href="#sec-finale" class="{% if not dashboard.finale %}hidden {% endif %}px-3.5 py-1.5 rounded-full text-xs font-semibold border border-secondary/55 bg-slate-950/90 backdrop-blur-md text-secondary hover:bg-secondary/20">Podium &amp; Roasts</a>
+      <a href="#sec-standings" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-300 hover:text-white hover:border-cyan-400/40">Standings</a>
+      <a href="#sec-fixtures" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-300 hover:text-white hover:border-cyan-400/40">Fixtures &amp; Results</a>
+      <a href="#sec-team-performance" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-300 hover:text-white hover:border-cyan-400/40">Team Performance</a>
+      <a href="#sec-statistics" class="px-3.5 py-1.5 rounded-full text-xs font-medium border border-white/10 bg-slate-950/85 backdrop-blur-md text-slate-300 hover:text-white hover:border-cyan-400/40">League Statistics</a>
     </nav>
 
     <!-- 1. OVERVIEW -->
-    <section id="sec-overview" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4">
+    <section id="sec-overview" class="scroll-mt-24 hud-panel rounded-2xl p-5 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h2 class="text-xs font-mono font-semibold uppercase tracking-[0.2em] text-cyan-300/90">League Overview</h2>
         <span id="overview-completion-label" class="text-xs font-mono text-secondary font-semibold">
@@ -138,10 +140,130 @@
       </div>
     </section>
 
+    <!-- 1B. SEASON FINALE PODIUM, AWARDS & ROASTS -->
+    <section id="sec-finale"
+             class="{% if not dashboard.finale %}hidden {% endif %}scroll-mt-24 hud-panel rounded-2xl border border-secondary/40 p-5 sm:p-7 space-y-7 relative overflow-hidden shadow-[0_0_50px_rgba(237,182,7,0.12)]">
+      {% if dashboard.finale %}
+      {% with fn=dashboard.finale %}
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+        <div>
+          <span class="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-secondary">
+            <span class="h-2 w-2 rounded-full bg-secondary shadow-[0_0_10px_rgba(237,182,7,0.9)]" aria-hidden="true"></span>
+            Season Complete · Final Ceremony
+          </span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
+            {{ fn.champion.team.name }} — League Champions!
+          </h2>
+        </div>
+        <button type="button" id="replay-celebration-btn"
+                class="px-4 py-2 rounded-full text-xs font-bold btn-futuristic-gold cursor-pointer print:hidden">
+          Celebrate Again
+        </button>
+      </div>
+
+      <!-- Podium -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-2">
+        {% for entry in fn.podium %}
+        <div class="podium-slot rounded-2xl border p-5 flex flex-col items-center text-center gap-3 relative
+          {% if entry.rank == 1 %}order-1 sm:order-2 sm:min-h-[290px] bg-gradient-to-b from-secondary/15 via-slate-900/90 to-slate-950/95 border-secondary/60 shadow-[0_0_36px_rgba(237,182,7,0.2)]
+          {% elif entry.rank == 2 %}order-2 sm:order-1 sm:min-h-[250px] bg-gradient-to-b from-cyan-400/10 via-slate-900/90 to-slate-950/95 border-cyan-400/40
+          {% else %}order-3 sm:min-h-[225px] bg-gradient-to-b from-amber-500/10 via-slate-900/90 to-slate-950/95 border-amber-400/35{% endif %}"
+             data-podium-rank="{{ entry.rank }}">
+          <span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border
+            {% if entry.rank == 1 %}bg-secondary/25 border-secondary/60 text-secondary
+            {% elif entry.rank == 2 %}bg-cyan-400/15 border-cyan-400/40 text-cyan-200
+            {% else %}bg-amber-500/15 border-amber-400/40 text-amber-200{% endif %}">
+            #{{ entry.rank }} · {{ entry.medal_label }}
+          </span>
+          {% if entry.rank == 1 %}
+          <svg class="w-7 h-7 text-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.7)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+          </svg>
+          {% endif %}
+          {% include "generator/partials/team_crest.html" with logo_url=entry.team.logo name=entry.team.name initials=entry.team.initials size_class="w-16 h-16" %}
+          <div class="w-full">
+            <p class="text-base sm:text-lg font-extrabold text-white truncate">{{ entry.team.name }}</p>
+            <p class="text-xs text-slate-400 truncate">{{ entry.team.country }} · {{ entry.team.division }}</p>
+          </div>
+          <div class="w-full pt-2 border-t border-white/10 flex items-center justify-center gap-3 text-xs font-mono">
+            <span class="font-bold text-secondary">{{ entry.points }} Pts</span>
+            <span class="text-slate-300">{{ entry.won }}-{{ entry.drawn }}-{{ entry.lost }}</span>
+            <span class="text-cyan-200">{{ entry.gd_display }} GD</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <!-- Finale Stats & Awards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {% if fn.awards.golden_boot %}
+        <div class="rounded-xl border border-emerald-400/25 bg-slate-950/75 p-4 space-y-1">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-emerald-300">Golden Boot Attack</span>
+          <p class="text-sm font-bold text-white truncate">{{ fn.awards.golden_boot.team.name }}</p>
+          <p class="text-xs font-mono text-slate-300">{{ fn.awards.golden_boot.gf }} goals scored</p>
+        </div>
+        {% endif %}
+        {% if fn.awards.golden_glove %}
+        <div class="rounded-xl border border-cyan-400/25 bg-slate-950/75 p-4 space-y-1">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-cyan-300">Brick Wall Defense</span>
+          <p class="text-sm font-bold text-white truncate">{{ fn.awards.golden_glove.team.name }}</p>
+          <p class="text-xs font-mono text-slate-300">{{ fn.awards.golden_glove.ga }} conceded · {{ fn.awards.golden_glove.clean_sheets }} clean sheet(s)</p>
+        </div>
+        {% endif %}
+        {% if fn.awards.biggest_win %}
+        <div class="rounded-xl border border-amber-400/25 bg-slate-950/75 p-4 space-y-1">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-amber-300">Biggest Blowout</span>
+          <p class="text-sm font-bold text-white truncate">{{ fn.awards.biggest_win.winner.name }} {{ fn.awards.biggest_win.winner_score }}-{{ fn.awards.biggest_win.loser_score }}</p>
+          <p class="text-xs font-mono text-slate-300">vs {{ fn.awards.biggest_win.loser.name }} (R{{ fn.awards.biggest_win.round_number }})</p>
+        </div>
+        {% endif %}
+        {% if fn.awards.highest_scoring_match %}
+        <div class="rounded-xl border border-white/15 bg-slate-950/75 p-4 space-y-1">
+          <span class="block text-[10px] font-mono uppercase tracking-wider text-secondary">Goal Fest</span>
+          <p class="text-sm font-bold text-white truncate">{{ fn.awards.highest_scoring_match.home_team.name }} {{ fn.awards.highest_scoring_match.home_score }}-{{ fn.awards.highest_scoring_match.away_score }} {{ fn.awards.highest_scoring_match.away_team.name }}</p>
+          <p class="text-xs font-mono text-slate-300">{{ fn.awards.highest_scoring_match.total_goals }} total goals (R{{ fn.awards.highest_scoring_match.round_number }})</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- Roasts & Banter -->
+      {% if fn.roasts %}
+      <div class="space-y-3">
+        <div>
+          <h3 class="text-sm font-mono font-semibold uppercase tracking-[0.18em] text-cyan-200">End-of-Season Roasts &amp; Banter</h3>
+          <p class="text-xs text-slate-400">Generated strictly from this league's actual results and table chaos</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {% for roast in fn.roasts %}
+          <article class="roast-card rounded-xl border border-white/10 bg-slate-950/80 p-4 flex items-start gap-3">
+            {% if roast.team %}
+              {% include "generator/partials/team_crest.html" with logo_url=roast.team.logo name=roast.team.name initials=roast.team.initials size_class="w-10 h-10" %}
+            {% endif %}
+            <div class="min-w-0 space-y-1">
+              <span class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border
+                {% if roast.tone == 'gold' %}bg-secondary/20 border-secondary/50 text-secondary
+                {% elif roast.tone == 'rose' %}bg-rose-500/15 border-rose-400/40 text-rose-200
+                {% elif roast.tone == 'amber' %}bg-amber-500/15 border-amber-400/40 text-amber-200
+                {% elif roast.tone == 'emerald' %}bg-emerald-500/15 border-emerald-400/40 text-emerald-200
+                {% else %}bg-cyan-500/15 border-cyan-400/40 text-cyan-200{% endif %}">
+                {{ roast.tag }}
+              </span>
+              <h4 class="text-sm font-bold text-white">{{ roast.headline }}</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">{{ roast.body }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% endif %}
+    </section>
+
     <!-- 2. STANDINGS + 5. LEAGUE STATISTICS -->
     <div class="grid grid-cols-1 xl:grid-cols-[1fr_400px] gap-6 items-start">
       <!-- Standings -->
-      <section id="sec-standings" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+      <section id="sec-standings" class="scroll-mt-24 hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="text-base sm:text-lg font-bold text-white">League Standings</h2>
@@ -232,7 +354,7 @@
       </section>
 
       <!-- League Statistics -->
-      <section id="sec-statistics" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
+      <section id="sec-statistics" class="scroll-mt-24 hud-panel rounded-2xl p-5 sm:p-6 space-y-4 min-w-0">
         <h2 class="text-base sm:text-lg font-bold text-white">League Statistics</h2>
         <div id="league-statistics-cards" class="space-y-3">
           <div class="grid grid-cols-2 gap-3">
@@ -294,7 +416,7 @@
     </div>
 
     <!-- 3. FIXTURES & RESULTS -->
-    <section id="sec-fixtures" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
+    <section id="sec-fixtures" class="scroll-mt-24 hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-white">Fixtures &amp; Results</h2>
@@ -380,7 +502,7 @@
     </section>
 
     <!-- 4. TEAM PERFORMANCE -->
-    <section id="sec-team-performance" class="hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
+    <section id="sec-team-performance" class="scroll-mt-24 hud-panel rounded-2xl p-5 sm:p-6 space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base sm:text-lg font-bold text-white">Team Performance</h2>

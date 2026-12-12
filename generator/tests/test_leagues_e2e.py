@@ -163,6 +163,35 @@ class LeagueManagementE2ETests(StaticLiveServerTestCase):
             page.locator("#standings-tbody [data-inspect-team-id]").first.click()
             self.assertIn("4 - 0", page.locator("#team-performance-body").inner_text())
 
+            # While incomplete, Podium & Roasts section remains hidden
+            self.assertTrue(page.locator("#sec-finale").evaluate("el => el.classList.contains('hidden')"))
+
+            # Complete all remaining 13 fixtures to trigger the Season Complete Podium, Celebration & Roasts
+            all_fx_ids = page.locator(".fixture-row").evaluate_all(
+                "els => els.map(e => ({id: e.getAttribute('data-fixture-id'), status: e.getAttribute('data-status')}))"
+            )
+            completed_so_far = 2
+            for item in all_fx_ids:
+                if item["status"] == "completed":
+                    continue
+                fid = item["id"]
+                page.locator(f'[data-home-score-for="{fid}"]').fill("2")
+                page.locator(f'[data-away-score-for="{fid}"]').fill("0")
+                page.locator(f'[data-save-result-id="{fid}"]').click()
+                completed_so_far += 1
+                page.wait_for_function(
+                    f"() => document.querySelector('#kpi-completed-matches').innerText.trim() === '{completed_so_far}'"
+                )
+
+            page.wait_for_selector("#sec-finale:not(.hidden)")
+            self.assertEqual(page.locator("#sec-finale .podium-slot").count(), 3)
+            self.assertGreaterEqual(page.locator("#sec-finale .roast-card").count(), 2)
+            self.assertIn("LEAGUE CHAMPIONS!", page.locator("#sec-finale").inner_text().upper())
+            page.locator("#replay-celebration-btn").click()
+            page.evaluate("document.querySelector('#sec-finale').scrollIntoView()")
+            page.wait_for_timeout(150)
+            page.screenshot(path=str(SCREENSHOT_DIR / "league_finale_podium_desktop.png"))
+
             # 5. Test mobile responsiveness (390x844 and 360x640) with zero horizontal overflow
             dashboard_url = page.url
             for vw, vh in ((390, 844), (360, 640)):
@@ -190,6 +219,7 @@ class LeagueManagementE2ETests(StaticLiveServerTestCase):
             anon_page.goto(share_url, wait_until="networkidle")
             self.assertIn("PUBLIC READ-ONLY VIEW", anon_page.inner_text("main").upper())
             self.assertEqual(anon_page.locator("[data-save-result-id]").count(), 0)
+            self.assertEqual(anon_page.locator("#sec-finale .podium-slot").count(), 3)
             anon_ctx.close()
 
             context.close()

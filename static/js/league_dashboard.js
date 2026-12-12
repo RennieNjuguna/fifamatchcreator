@@ -25,6 +25,9 @@
 
   const feedbackEl = document.getElementById("dashboard-feedback");
   const statusBadgeEl = document.getElementById("dashboard-status-badge");
+  const finaleSection = document.getElementById("sec-finale");
+  const jumpFinaleLink = document.getElementById("jump-finale-link");
+  const confettiCanvas = document.getElementById("celebration-confetti-canvas");
   const standingsTbody = document.getElementById("standings-tbody");
   const statsContainer = document.getElementById("league-statistics-cards");
   const roundsContainer = document.getElementById("fixtures-rounds-container");
@@ -476,13 +479,278 @@
       '<div class="space-y-2">' + matchesHtml + "</div>";
   }
 
+  let confettiTimer = null;
+  function launchConfetti() {
+    if (!confettiCanvas) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const ctx = confettiCanvas.getContext("2d");
+    if (!ctx) return;
+
+    confettiCanvas.classList.remove("hidden");
+    const dpr = window.devicePixelRatio || 1;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    confettiCanvas.width = width * dpr;
+    confettiCanvas.height = height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ["#edb607", "#fde047", "#22d3ee", "#34d399", "#ffffff"];
+    const pieces = [];
+    for (let i = 0; i < 120; i += 1) {
+      pieces.push({
+        x: Math.random() * width,
+        y: -20 - Math.random() * height * 0.4,
+        w: 6 + Math.random() * 6,
+        h: 4 + Math.random() * 5,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.8 + Math.random() * 4.2,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.18,
+        color: colors[i % colors.length],
+      });
+    }
+
+    if (confettiTimer) cancelAnimationFrame(confettiTimer);
+    const startMs = performance.now();
+
+    function frame(now) {
+      const elapsed = now - startMs;
+      ctx.clearRect(0, 0, width, height);
+      const alpha = elapsed > 2600 ? Math.max(0, 1 - (elapsed - 2600) / 1000) : 1;
+      ctx.globalAlpha = alpha;
+
+      for (let i = 0; i < pieces.length; i += 1) {
+        const p = pieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      if (elapsed < 3600) {
+        confettiTimer = requestAnimationFrame(frame);
+      } else {
+        ctx.clearRect(0, 0, width, height);
+        confettiCanvas.classList.add("hidden");
+        confettiTimer = null;
+      }
+    }
+
+    confettiTimer = requestAnimationFrame(frame);
+  }
+
+  function renderFinale(shouldCelebrate) {
+    if (!finaleSection) return;
+    const fn = dashboard.finale;
+    if (!fn) {
+      finaleSection.classList.add("hidden");
+      finaleSection.innerHTML = "";
+      if (jumpFinaleLink) jumpFinaleLink.classList.add("hidden");
+      return;
+    }
+
+    if (jumpFinaleLink) jumpFinaleLink.classList.remove("hidden");
+    finaleSection.classList.remove("hidden");
+
+    const podiumHtml = (fn.podium || [])
+      .map(function (entry) {
+        const cardCls =
+          entry.rank === 1
+            ? "order-1 sm:order-2 sm:min-h-[290px] bg-gradient-to-b from-secondary/15 via-slate-900/90 to-slate-950/95 border-secondary/60 shadow-[0_0_36px_rgba(237,182,7,0.2)]"
+            : entry.rank === 2
+            ? "order-2 sm:order-1 sm:min-h-[250px] bg-gradient-to-b from-cyan-400/10 via-slate-900/90 to-slate-950/95 border-cyan-400/40"
+            : "order-3 sm:min-h-[225px] bg-gradient-to-b from-amber-500/10 via-slate-900/90 to-slate-950/95 border-amber-400/35";
+        const pillCls =
+          entry.rank === 1
+            ? "bg-secondary/25 border-secondary/60 text-secondary"
+            : entry.rank === 2
+            ? "bg-cyan-400/15 border-cyan-400/40 text-cyan-200"
+            : "bg-amber-500/15 border-amber-400/40 text-amber-200";
+        const crownHtml =
+          entry.rank === 1
+            ? '<svg class="w-7 h-7 text-secondary drop-shadow-[0_0_10px_rgba(237,182,7,0.7)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/></svg>'
+            : "";
+
+        return (
+          '<div class="podium-slot rounded-2xl border p-5 flex flex-col items-center text-center gap-3 relative ' +
+          cardCls +
+          '" data-podium-rank="' +
+          entry.rank +
+          '">' +
+          '<span class="px-3 py-1 rounded-full text-[11px] font-mono font-bold uppercase tracking-wider border ' +
+          pillCls +
+          '">#' +
+          entry.rank +
+          " · " +
+          L.escapeHtml(entry.medal_label) +
+          "</span>" +
+          crownHtml +
+          L.renderTeamCrest(entry.team, "w-16 h-16") +
+          '<div class="w-full">' +
+          '<p class="text-base sm:text-lg font-extrabold text-white truncate">' +
+          L.escapeHtml(entry.team.name) +
+          "</p>" +
+          '<p class="text-xs text-slate-400 truncate">' +
+          L.escapeHtml(entry.team.country) +
+          " · " +
+          L.escapeHtml(entry.team.division) +
+          "</p>" +
+          "</div>" +
+          '<div class="w-full pt-2 border-t border-white/10 flex items-center justify-center gap-3 text-xs font-mono">' +
+          '<span class="font-bold text-secondary">' + entry.points + " Pts</span>" +
+          '<span class="text-slate-300">' + entry.won + "-" + entry.drawn + "-" + entry.lost + "</span>" +
+          '<span class="text-cyan-200">' + L.escapeHtml(entry.gd_display) + " GD</span>" +
+          "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    const aw = fn.awards || {};
+    const awardsHtml = [
+      aw.golden_boot
+        ? '<div class="rounded-xl border border-emerald-400/25 bg-slate-950/75 p-4 space-y-1"><span class="block text-[10px] font-mono uppercase tracking-wider text-emerald-300">Golden Boot Attack</span><p class="text-sm font-bold text-white truncate">' +
+          L.escapeHtml(aw.golden_boot.team.name) +
+          '</p><p class="text-xs font-mono text-slate-300">' +
+          aw.golden_boot.gf +
+          " goals scored</p></div>"
+        : "",
+      aw.golden_glove
+        ? '<div class="rounded-xl border border-cyan-400/25 bg-slate-950/75 p-4 space-y-1"><span class="block text-[10px] font-mono uppercase tracking-wider text-cyan-300">Brick Wall Defense</span><p class="text-sm font-bold text-white truncate">' +
+          L.escapeHtml(aw.golden_glove.team.name) +
+          '</p><p class="text-xs font-mono text-slate-300">' +
+          aw.golden_glove.ga +
+          " conceded · " +
+          (aw.golden_glove.clean_sheets || 0) +
+          " clean sheet(s)</p></div>"
+        : "",
+      aw.biggest_win
+        ? '<div class="rounded-xl border border-amber-400/25 bg-slate-950/75 p-4 space-y-1"><span class="block text-[10px] font-mono uppercase tracking-wider text-amber-300">Biggest Blowout</span><p class="text-sm font-bold text-white truncate">' +
+          L.escapeHtml(aw.biggest_win.winner.name) +
+          " " +
+          aw.biggest_win.winner_score +
+          "-" +
+          aw.biggest_win.loser_score +
+          '</p><p class="text-xs font-mono text-slate-300">vs ' +
+          L.escapeHtml(aw.biggest_win.loser.name) +
+          " (R" +
+          aw.biggest_win.round_number +
+          ")</p></div>"
+        : "",
+      aw.highest_scoring_match
+        ? '<div class="rounded-xl border border-white/15 bg-slate-950/75 p-4 space-y-1"><span class="block text-[10px] font-mono uppercase tracking-wider text-secondary">Goal Fest</span><p class="text-sm font-bold text-white truncate">' +
+          L.escapeHtml(aw.highest_scoring_match.home_team.name) +
+          " " +
+          aw.highest_scoring_match.home_score +
+          "-" +
+          aw.highest_scoring_match.away_score +
+          " " +
+          L.escapeHtml(aw.highest_scoring_match.away_team.name) +
+          '</p><p class="text-xs font-mono text-slate-300">' +
+          aw.highest_scoring_match.total_goals +
+          " total goals (R" +
+          aw.highest_scoring_match.round_number +
+          ")</p></div>"
+        : "",
+    ].join("");
+
+    const roastsHtml = (fn.roasts || [])
+      .map(function (roast) {
+        const toneCls =
+          roast.tone === "gold"
+            ? "bg-secondary/20 border-secondary/50 text-secondary"
+            : roast.tone === "rose"
+            ? "bg-rose-500/15 border-rose-400/40 text-rose-200"
+            : roast.tone === "amber"
+            ? "bg-amber-500/15 border-amber-400/40 text-amber-200"
+            : roast.tone === "emerald"
+            ? "bg-emerald-500/15 border-emerald-400/40 text-emerald-200"
+            : "bg-cyan-500/15 border-cyan-400/40 text-cyan-200";
+        return (
+          '<article class="roast-card rounded-xl border border-white/10 bg-slate-950/80 p-4 flex items-start gap-3">' +
+          (roast.team ? L.renderTeamCrest(roast.team, "w-10 h-10") : "") +
+          '<div class="min-w-0 space-y-1">' +
+          '<span class="inline-block text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ' +
+          toneCls +
+          '">' +
+          L.escapeHtml(roast.tag) +
+          "</span>" +
+          '<h4 class="text-sm font-bold text-white">' +
+          L.escapeHtml(roast.headline) +
+          "</h4>" +
+          '<p class="text-xs text-slate-300 leading-relaxed">' +
+          L.escapeHtml(roast.body) +
+          "</p>" +
+          "</div>" +
+          "</article>"
+        );
+      })
+      .join("");
+
+    finaleSection.innerHTML =
+      '<div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">' +
+      "<div>" +
+      '<span class="inline-flex items-center gap-2 text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-secondary">' +
+      '<span class="h-2 w-2 rounded-full bg-secondary shadow-[0_0_10px_rgba(237,182,7,0.9)]" aria-hidden="true"></span>' +
+      "Season Complete · Final Ceremony" +
+      "</span>" +
+      '<h2 class="text-xl sm:text-2xl font-extrabold text-white mt-1">' +
+      L.escapeHtml(fn.champion.team.name) +
+      " — League Champions!" +
+      "</h2>" +
+      "</div>" +
+      '<button type="button" id="replay-celebration-btn" class="px-4 py-2 rounded-full text-xs font-bold btn-futuristic-gold cursor-pointer print:hidden">Celebrate Again</button>' +
+      "</div>" +
+      '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end pt-2">' +
+      podiumHtml +
+      "</div>" +
+      '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">' +
+      awardsHtml +
+      "</div>" +
+      (roastsHtml
+        ? '<div class="space-y-3"><div><h3 class="text-sm font-mono font-semibold uppercase tracking-[0.18em] text-cyan-200">End-of-Season Roasts &amp; Banter</h3><p class="text-xs text-slate-400">Generated strictly from this league\'s actual results and table chaos</p></div><div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">' +
+          roastsHtml +
+          "</div></div>"
+        : "");
+
+    if (shouldCelebrate) {
+      launchConfetti();
+    }
+  }
+
+  let wasCompleted = Boolean(dashboard.finale);
+
   function renderAll(message) {
+    const isNowCompleted = Boolean(dashboard.finale);
+    const newlyCompleted = !wasCompleted && isNowCompleted;
+    wasCompleted = isNowCompleted;
+
     renderOverview();
+    renderFinale(newlyCompleted);
     renderStandings();
     renderStatistics();
     renderRounds();
     renderTeamPerformance();
     if (message) showFeedback(message, false);
+    if (newlyCompleted && finaleSection) {
+      finaleSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  if (finaleSection) {
+    finaleSection.addEventListener("click", function (event) {
+      if (event.target.closest("#replay-celebration-btn")) {
+        launchConfetti();
+      }
+    });
   }
 
   if (standingsTbody) {
@@ -694,4 +962,7 @@
   }
 
   renderAll("");
+  if (dashboard.finale) {
+    launchConfetti();
+  }
 })();

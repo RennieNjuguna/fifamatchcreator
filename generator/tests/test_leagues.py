@@ -700,3 +700,47 @@ class LeagueManagementTests(TestCase):
         share_resp = client.get(reverse("league_share", kwargs={"share_token": str(league.share_token)}))
         self.assertContains(share_resp, 'data-form-latest="true"')
         self.assertContains(share_resp, "Oldest → Latest")
+
+    def test_league_finale_podium_awards_and_roasts_lifecycle(self):
+        teams = self.epl_clubs[:4]
+        league = self._make_confirmed_league(
+            name="Finale Ceremony League", teams=teams, fmt=League.FORMAT_SINGLE
+        )
+        fixtures = list(generate_league_fixtures(league.id))
+
+        # Incomplete league -> finale must be None
+        for fx in fixtures[:-1]:
+            record_fixture_result(league.id, fx.id, 1, 0)
+        partial_data = get_league_dashboard_data(league)
+        self.assertIsNone(partial_data["finale"])
+
+        # Complete final match with a big blowout (4-0) -> finale populates!
+        last_fx = fixtures[-1]
+        record_fixture_result(league.id, last_fx.id, 4, 0)
+        league.refresh_from_db()
+        self.assertEqual(league.status, League.STATUS_COMPLETED)
+
+        done_data = get_league_dashboard_data(league)
+        finale = done_data["finale"]
+        self.assertIsNotNone(finale)
+        self.assertEqual(len(finale["podium"]), 3)
+        self.assertEqual([p["rank"] for p in finale["podium"]], [1, 2, 3])
+        self.assertEqual(finale["podium"][0]["medal_label"], "Champion")
+        self.assertEqual(finale["awards"]["biggest_win"]["margin"], 4)
+        self.assertGreaterEqual(len(finale["roasts"]), 2)
+        tags = {r["tag"] for r in finale["roasts"]}
+        self.assertIn("Controller Disconnected", tags)
+
+        # Public share view renders the Championship Podium and Roasts
+        client = Client()
+        share_resp = client.get(reverse("league_share", kwargs={"share_token": str(league.share_token)}))
+        self.assertContains(share_resp, "League Champions!")
+        self.assertContains(share_resp, "End-of-Season Roasts")
+        self.assertContains(share_resp, 'data-podium-rank="1"')
+
+        # Deleting a match result reverts league to active and hides finale again
+        delete_fixture_result(league.id, last_fx.id)
+        league.refresh_from_db()
+        self.assertEqual(league.status, League.STATUS_ACTIVE)
+        reopened_data = get_league_dashboard_data(league)
+        self.assertIsNone(reopened_data["finale"])
