@@ -192,6 +192,14 @@ class EndToEndBrowserTests(StaticLiveServerTestCase):
                         filters_box["x"] + filters_box["width"],
                         f"Expected 2 columns (teams on right) at {vw}x{vh}",
                     )
+                    min_box = page2.locator("#min-strength-picker").bounding_box()
+                    max_box = page2.locator("#max-strength-picker").bounding_box()
+                    self.assertGreaterEqual(
+                        max_box["y"],
+                        min_box["y"] + min_box["height"] - 2,
+                        f"Expected Max strength stacked below Min strength at {vw}x{vh}",
+                    )
+                self.assertEqual(page2.locator("#shuffle-match-btn").count(), 0)
                 if shot_name:
                     page2.screenshot(path=str(SCREENSHOT_DIR / shot_name))
 

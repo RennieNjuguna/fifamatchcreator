@@ -17,7 +17,6 @@
   const exclusionStatusText = document.getElementById("exclusion-status-text");
   const inlineResetBtn = document.getElementById("inline-reset-exclusions-btn");
   const generateBtn = document.getElementById("generate-match-btn");
-  const shuffleBtn = document.getElementById("shuffle-match-btn");
   const errorEl = document.getElementById("generator-error");
   const infoEl = document.getElementById("generator-info");
   const matchDisplayArea = document.getElementById("match-display-area");
@@ -135,8 +134,8 @@
       const leftVal = (i - 0.5).toFixed(1);
       const rightVal = i.toFixed(1);
       html +=
-        '<div class="relative inline-block w-5 h-5 lg:w-6 lg:h-6 xl:w-7 xl:h-7">' +
-        createStarSvg(states[i - 1], prefix + "-" + i, "w-5 h-5 lg:w-6 lg:h-6 xl:w-7 xl:h-7", isPreview) +
+        '<div class="relative inline-block w-7 h-7 lg:w-8 lg:h-8">' +
+        createStarSvg(states[i - 1], prefix + "-" + i, "w-7 h-7 lg:w-8 lg:h-8", isPreview) +
         '<button type="button" role="radio" data-star-val="' + leftVal + '" aria-label="' + leftVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === leftVal) + '" class="absolute inset-y-0 left-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-l"></button>' +
         '<button type="button" role="radio" data-star-val="' + rightVal + '" aria-label="' + rightVal + ' stars" aria-checked="' + (Number(currentValue).toFixed(1) === rightVal) + '" class="absolute inset-y-0 right-0 w-1/2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary rounded-r"></button>' +
         "</div>";
@@ -496,12 +495,11 @@
     matchDisplayArea.innerHTML = '<div class="space-y-6">' + rowsHtml + "</div>";
   }
 
-  function setBusy(busy, actionMode) {
+  function setBusy(busy) {
     state.isBusy = busy;
     generateBtn.disabled = busy;
-    if (shuffleBtn) shuffleBtn.disabled = busy;
     if (busy) {
-      generateBtn.textContent = actionMode === "shuffle" ? "Shuffling..." : "Generating...";
+      generateBtn.textContent = "Generating...";
     } else {
       const cnt = getMatchCount();
       generateBtn.textContent = cnt > 1 ? "Generate Matches" : "Generate Match";
@@ -517,11 +515,11 @@
     return val;
   }
 
-  async function runGeneration(actionMode) {
+  async function runGeneration() {
     if (state.isBusy) return;
     errorEl.classList.add("hidden");
     infoEl.classList.add("hidden");
-    setBusy(true, actionMode);
+    setBusy(true);
 
     const excludeEnabled = isExcludeEnabled();
     const payload = {
@@ -535,7 +533,7 @@
       exclude_previous: excludeEnabled,
       exclude_played_teams: excludeEnabled,
       locked_home_team_id: lockedHomeInput && lockedHomeInput.value ? lockedHomeInput.value : null,
-      action_mode: actionMode,
+      action_mode: "generate",
     };
 
     try {
@@ -558,7 +556,6 @@
         if (batchIndicatorPill) batchIndicatorPill.classList.add("hidden");
       } else {
         renderGeneratedMatches(data.matches, data.batch_code);
-        if (shuffleBtn) shuffleBtn.classList.remove("hidden");
         if (batchIndicatorPill && data.batch_code) {
           batchIndicatorPill.textContent = "Batch #" + data.batch_code;
           batchIndicatorPill.classList.remove("hidden");
@@ -578,7 +575,7 @@
       errorEl.textContent = "A network error occurred while generating matches. Please try again.";
       errorEl.classList.remove("hidden");
     } finally {
-      setBusy(false, actionMode);
+      setBusy(false);
     }
   }
 
@@ -663,14 +660,8 @@
 
   form.addEventListener("submit", function (event) {
     event.preventDefault();
-    runGeneration("generate");
+    runGeneration();
   });
-
-  if (shuffleBtn) {
-    shuffleBtn.addEventListener("click", function () {
-      runGeneration("shuffle");
-    });
-  }
 
   // Initialize star pickers
   renderStarPicker(minPicker, state.minStrength, null, "picker-min");

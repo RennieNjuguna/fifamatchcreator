@@ -9,8 +9,8 @@
 <div class="fixed inset-0 -z-10 bg-slate-950/70 bg-futuristic-grid"></div>
 
 <section class="relative lg:min-h-[calc(100vh-72px)]">
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 lg:py-6">
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 sm:mb-5">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 sm:py-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4">
       <h1 class="ea-title">EA Sports FC 27 Generator</h1>
       <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-cyan-300/80 border border-cyan-400/20 bg-slate-950/70 rounded-full px-3.5 py-1.5">
         <span class="h-1.5 w-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]" aria-hidden="true"></span>
@@ -118,33 +118,33 @@
           </div>
         </div>
 
-        <!-- Compact Side-by-Side Min & Max Star Pickers -->
-        <div class="grid grid-cols-1 min-[440px]:grid-cols-2 md:grid-cols-2 gap-3">
-          <div>
-            <label id="min-strength-label" class="block text-xs font-medium mb-1.5 text-slate-200">Min strength</label>
-            <div class="flex items-center gap-1.5">
+        <!-- Stacked Min & Max Star Pickers -->
+        <div class="space-y-2">
+          <div class="flex flex-col min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between gap-1.5">
+            <label id="min-strength-label" class="text-xs sm:text-sm font-medium text-slate-200 shrink-0">Min strength</label>
+            <div class="flex items-center gap-2">
               <div id="min-strength-picker"
                    role="radiogroup"
                    aria-labelledby="min-strength-label"
                    data-value="{{ preferences.preferred_min_strength|stringformat:'.1f' }}"
                    class="flex items-center gap-0.5">
               </div>
-              <span id="min-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-7">
+              <span id="min-strength-readout" class="text-sm font-mono font-semibold text-cyan-200 tabular-nums w-8 text-right">
                 {{ preferences.preferred_min_strength|stringformat:'.1f' }}
               </span>
             </div>
           </div>
 
-          <div>
-            <label id="max-strength-label" class="block text-xs font-medium mb-1.5 text-slate-200">Max strength</label>
-            <div class="flex items-center gap-1.5">
+          <div class="flex flex-col min-[380px]:flex-row min-[380px]:items-center min-[380px]:justify-between gap-1.5">
+            <label id="max-strength-label" class="text-xs sm:text-sm font-medium text-slate-200 shrink-0">Max strength</label>
+            <div class="flex items-center gap-2">
               <div id="max-strength-picker"
                    role="radiogroup"
                    aria-labelledby="max-strength-label"
                    data-value="{{ preferences.preferred_max_strength|stringformat:'.1f' }}"
                    class="flex items-center gap-0.5">
               </div>
-              <span id="max-strength-readout" class="text-xs font-mono font-semibold text-cyan-200 tabular-nums w-7">
+              <span id="max-strength-readout" class="text-sm font-mono font-semibold text-cyan-200 tabular-nums w-8 text-right">
                 {{ preferences.preferred_max_strength|stringformat:'.1f' }}
               </span>
             </div>
@@ -235,19 +235,11 @@
       <!-- Sticky CTA Dock on Mobile (below Cards, above Filters) & Unified Bottom of Left Card on Tablet/Desktop -->
       <div id="generator-actions"
            class="order-2 md:order-none md:col-start-1 md:row-start-2 md:self-start sticky bottom-2 z-20 md:static hud-panel rounded-2xl md:rounded-t-none md:border-t-0 p-2.5 sm:px-5 sm:pt-2 sm:pb-4 space-y-2 min-w-0">
-        <div class="flex flex-col sm:flex-row md:flex-col gap-2">
-          <button id="generate-match-btn"
-                  type="submit"
-                  class="btn-futuristic-gold w-full py-2.5 sm:py-3 rounded-full font-bold tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-            Generate Match
-          </button>
-
-          <button id="shuffle-match-btn"
-                  type="button"
-                  class="hidden w-full py-2 sm:py-2.5 rounded-full text-sm font-semibold text-cyan-100 border border-cyan-400/30 bg-slate-900/80 hover:border-cyan-300/60 hover:bg-cyan-500/10 hover:shadow-[0_0_18px_rgba(34,211,238,0.2)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
-            Shuffle / Regenerate
-          </button>
-        </div>
+        <button id="generate-match-btn"
+                type="submit"
+                class="btn-futuristic-gold w-full py-2.5 sm:py-3 rounded-full font-bold tracking-wide cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+          Generate Match
+        </button>
 
         <p id="generator-error" class="hidden text-xs sm:text-sm text-rose-400 text-center" role="alert"></p>
         <p id="generator-info" class="hidden text-xs text-amber-200 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2 text-center" role="status"></p>
@@ -409,5 +401,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/match_generator.js' %}?v=20261212b"></script>
+<script src="{% static 'js/match_generator.js' %}?v=20261212c"></script>
 {% endblock %}
